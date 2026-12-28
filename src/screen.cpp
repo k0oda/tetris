@@ -15,8 +15,16 @@ Screen::Screen(unsigned height, unsigned width)
 Screen::~Screen() { std::cout << "\033[?25h\033[?1049l" << std::flush; }
 
 char &Screen::at(unsigned x, unsigned y) { return buffer_.at(y * width_ + x); }
+char Screen::at(unsigned x, unsigned y) const {
+  return buffer_.at(y * width_ + x);
+}
 
-char &Screen::operator[](unsigned idx) { return buffer_[idx]; }
+char &Screen::operator[](unsigned idx) { return buffer_.at(idx); }
+char Screen::operator[](unsigned idx) const { return buffer_.at(idx); }
+
+unsigned Screen::height() { return height_; }
+
+unsigned Screen::width() { return width_; }
 
 void Screen::draw() {
   frame_ = "\033[H";

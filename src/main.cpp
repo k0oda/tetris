@@ -5,8 +5,9 @@
 using namespace tetris;
 
 int main() {
-  unsigned h = 20, w = 20;
-  Screen scr{h, w};
+  Screen scr{};
+
+  unsigned h = scr.height(), w = scr.width();
 
   for (unsigned i = 0; i < h * w; i++) {
     scr[i] = '#';

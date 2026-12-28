@@ -5,20 +5,12 @@
 
 namespace tetris {
 
-constexpr unsigned default_height = 80;
-constexpr unsigned default_width = 60;
+constexpr unsigned default_height = 24;
+constexpr unsigned default_width = 80;
 
 class Screen {
-private:
-  unsigned height_ = default_height;
-  unsigned width_ = default_width;
-
-  std::vector<char> buffer_; // Modifiable buffer
-  std::string frame_;        // Preallocated on constructor for atomic string
-                             // construction in draw
-
 public:
-  Screen(unsigned height, unsigned width);
+  Screen(unsigned height = default_height, unsigned width = default_width);
 
   Screen(const Screen &other) = delete;
   Screen &operator=(const Screen &other) = delete;
@@ -29,10 +21,23 @@ public:
   ~Screen();
 
   char &at(unsigned x, unsigned y);
+  char at(unsigned x, unsigned y) const;
 
   char &operator[](unsigned idx);
+  char operator[](unsigned idx) const;
+
+  unsigned height();
+  unsigned width();
 
   void draw();
+
+private:
+  unsigned height_;
+  unsigned width_;
+
+  std::vector<char> buffer_; // Modifiable buffer
+  std::string frame_;        // Preallocated on constructor for atomic string
+                             // construction in draw
 };
 
 } // namespace tetris
