@@ -1,16 +1,20 @@
 #pragma once
 
+#include "include/tetris/figure.hpp"
+
+#include <cstdlib>
 #include <string>
 #include <vector>
 
 namespace tetris {
 
-constexpr unsigned default_height = 24;
-constexpr unsigned default_width = 80;
+constexpr std::size_t default_height = 24;
+constexpr std::size_t default_width = 80;
 
 class Screen {
 public:
-  Screen(unsigned height = default_height, unsigned width = default_width);
+  Screen(std::size_t height = default_height,
+         std::size_t width = default_width);
 
   Screen(const Screen &other) = delete;
   Screen &operator=(const Screen &other) = delete;
@@ -20,24 +24,28 @@ public:
 
   ~Screen();
 
-  char &at(unsigned x, unsigned y);
-  char at(unsigned x, unsigned y) const;
+  wchar_t at(unsigned x, unsigned y) const;
+  wchar_t &at(unsigned x, unsigned y);
 
-  char &operator[](unsigned idx);
-  char operator[](unsigned idx) const;
+  wchar_t operator[](unsigned idx) const;
+  wchar_t &operator[](unsigned idx);
 
-  unsigned height();
-  unsigned width();
+  std::size_t height();
+  std::size_t width();
+
+  void place_figure(const Figure &figure);
 
   void draw();
 
-private:
-  unsigned height_;
-  unsigned width_;
+  void clear();
 
-  std::vector<char> buffer_; // Modifiable buffer
-  std::string frame_;        // Preallocated on constructor for atomic string
-                             // construction in draw
+private:
+  std::size_t height_;
+  std::size_t width_;
+
+  std::vector<wchar_t> buffer_; // Modifiable buffer
+  std::wstring frame_;          // Preallocated on constructor for atomic string
+                                // construction in draw
 };
 
 } // namespace tetris

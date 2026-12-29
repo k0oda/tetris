@@ -1,39 +1,66 @@
 #include "include/tetris/screen.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <string_view>
 
 using namespace tetris;
 
-Screen::Screen(unsigned height, unsigned width)
-    : height_(height), width_(width), buffer_(height * width, ' ') {
-  frame_.reserve(height_ * (width_ + 1) + 4);
-  std::cout << "\033[?1049h\033[?25l\033[H" << std::flush;
+Screen::Screen(std::size_t height, std::size_t width)
+    : height_(height), width_(width), buffer_(height * width, L' ') {
+  frame_.reserve(height_ * (width_ + 1) +
+                 4); // +1 for each \n and +4 for caret 1:1 pos
+  std::locale::global(std::locale(""));
+  std::wcout.imbue(std::locale());
+  std::wcout << "\033[?1049h\033[?25l\033[H" << std::flush;
 }
 
-Screen::~Screen() { std::cout << "\033[?25h\033[?1049l" << std::flush; }
+Screen::~Screen() { std::wcout << "\033[?25h\033[?1049l" << std::flush; }
 
-char &Screen::at(unsigned x, unsigned y) { return buffer_.at(y * width_ + x); }
-char Screen::at(unsigned x, unsigned y) const {
+wchar_t Screen::at(unsigned x, unsigned y) const {
   return buffer_.at(y * width_ + x);
 }
 
-char &Screen::operator[](unsigned idx) { return buffer_.at(idx); }
-char Screen::operator[](unsigned idx) const { return buffer_.at(idx); }
+wchar_t &Screen::at(unsigned x, unsigned y) {
+  return buffer_.at(y * width_ + x);
+}
 
-unsigned Screen::height() { return height_; }
+wchar_t Screen::operator[](unsigned idx) const { return buffer_.at(idx); }
 
-unsigned Screen::width() { return width_; }
+wchar_t &Screen::operator[](unsigned idx) { return buffer_.at(idx); }
+
+std::size_t Screen::height() { return height_; }
+
+std::size_t Screen::width() { return width_; }
+
+void Screen::place_figure(const Figure &figure) {
+  unsigned min_x = figure.x() - figure.width() / 2;
+  unsigned min_y = figure.y() - figure.height() / 2;
+
+  for (std::size_t fy = 0; fy < figure.height(); fy++) {
+    unsigned sy = min_y + fy;
+
+    for (std::size_t fx = 0; fx < figure.width(); fx++) {
+      unsigned sx = min_x + fx;
+
+      wchar_t ch = figure.at(fx, fy);
+      if (ch != L'\0')
+        at(sx, sy) = ch;
+    }
+  }
+}
 
 void Screen::draw() {
-  frame_ = "\033[H";
+  frame_ = L"\033[H";
 
-  std::string_view sv(buffer_.data(), buffer_.size());
+  std::wstring_view sv(buffer_.data(), buffer_.size());
   for (std::size_t row{}; row < buffer_.size(); row += width_) {
     frame_.append(sv.substr(row, width_));
     frame_.push_back('\n');
   }
 
-  std::cout << frame_ << std::flush;
+  std::wcout << frame_ << std::flush;
 }
+
+void Screen::clear() { std::ranges::fill(buffer_, L' '); }

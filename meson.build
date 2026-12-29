@@ -12,6 +12,7 @@ project(
 executable(
   'tetris',
   'src/main.cpp',
+  'src/figure.cpp',
   'src/screen.cpp',
   include_directories: include_directories('include'),
 )
