@@ -1,30 +1,23 @@
 #pragma once
 
 #include <cstdlib>
+#include <string_view>
 #include <vector>
 
 namespace tetris {
-
-constexpr wchar_t top_left_border = L'┏';
-constexpr wchar_t top_right_border = L'┓';
-
-constexpr wchar_t bottom_left_border = L'┗';
-constexpr wchar_t bottom_right_border = L'┛';
-
-constexpr wchar_t vertical_border = L'┃';
-constexpr wchar_t horizontal_border = L'━';
 
 enum class TetrominoType { I, O, T, J, L, S, Z };
 
 class Figure {
 public:
-  Figure(std::size_t height, std::size_t width, unsigned x, unsigned y,
-         wchar_t fill = L'\0');
+  Figure(std::size_t height, std::size_t width, wchar_t fill = L'\0');
 
-  static Figure make_box(std::size_t height, std::size_t width, unsigned x,
-                         unsigned y, wchar_t fill = L'\0');
+  Figure(std::size_t height, std::size_t width, std::wstring_view buffer);
 
-  static Figure make_tetromino(TetrominoType type, int x, int y);
+  static Figure make_box(std::size_t height, std::size_t width,
+                         wchar_t fill = L'\0');
+
+  static Figure make_tetromino(TetrominoType type);
 
   wchar_t at(unsigned x, unsigned y) const;
   wchar_t &at(unsigned x, unsigned y);
@@ -35,14 +28,12 @@ public:
   std::size_t height() const;
   std::size_t width() const;
 
-  unsigned x() const;
-  unsigned y() const;
-
   void fill(const wchar_t ch);
+
+  void clear();
 
 private:
   std::size_t height_, width_;
-  unsigned x_, y_;
 
   std::vector<wchar_t> buffer_;
 };

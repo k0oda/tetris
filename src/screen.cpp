@@ -34,9 +34,9 @@ std::size_t Screen::height() { return height_; }
 
 std::size_t Screen::width() { return width_; }
 
-void Screen::place_figure(const Figure &figure) {
-  unsigned min_x = figure.x() - figure.width() / 2;
-  unsigned min_y = figure.y() - figure.height() / 2;
+void Screen::place_figure(const Figure &figure, unsigned x, unsigned y) {
+  unsigned min_x = x - figure.width() / 2;
+  unsigned min_y = y - figure.height() / 2;
 
   for (std::size_t fy = 0; fy < figure.height(); fy++) {
     unsigned sy = min_y + fy;

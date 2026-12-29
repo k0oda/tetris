@@ -1,15 +1,71 @@
 #include "include/tetris/figure.hpp"
 
+#include <algorithm>
+#include <array>
+
 using namespace tetris;
+using namespace std::literals;
 
-Figure::Figure(std::size_t height, std::size_t width, unsigned x, unsigned y,
-               wchar_t fill)
-    : height_{height}, width_{width}, x_{x}, y_{y},
-      buffer_(height_ * width_, fill) {}
+struct TetrominoTemplate {
+  std::size_t height;
+  std::size_t width;
+  std::wstring_view data;
+};
 
-Figure Figure::make_box(std::size_t height, std::size_t width, unsigned int x,
-                        unsigned int y, wchar_t fill) {
-  Figure figure(height, width, x, y, fill);
+constexpr std::array<TetrominoTemplate, 7> tetromino_templates{{
+    // I
+    {1, 8, L"████████"sv},
+
+    // O
+    {2, 4,
+     L"████"
+     L"████"sv},
+
+    // T
+    {2, 6,
+     L"██████"
+     L"\0\0██\0\0"sv},
+
+    // J
+    {3, 4,
+     L"\0\0██"
+     L"\0\0██"
+     L"████"sv},
+
+    // L
+    {3, 4,
+     L"██\0\0"
+     L"██\0\0"
+     L"████"sv},
+
+    // S
+    {2, 6,
+     L"\0\0████"
+     L"████\0\0"sv},
+
+    // Z
+    {2, 6,
+     L"████\0\0"
+     L"\0\0████"sv},
+}};
+
+constexpr wchar_t top_left_border = L'┏';
+constexpr wchar_t top_right_border = L'┓';
+
+constexpr wchar_t bottom_left_border = L'┗';
+constexpr wchar_t bottom_right_border = L'┛';
+
+constexpr wchar_t vertical_border = L'┃';
+constexpr wchar_t horizontal_border = L'━';
+
+Figure::Figure(std::size_t height, std::size_t width, wchar_t fill)
+    : height_{height}, width_{width}, buffer_(height_ * width_, fill) {}
+
+Figure::Figure(std::size_t height, std::size_t width, std::wstring_view buffer)
+    : height_{height}, width_{width}, buffer_(buffer.begin(), buffer.end()) {}
+
+Figure Figure::make_box(std::size_t height, std::size_t width, wchar_t fill) {
+  Figure figure(height, width, fill);
 
   figure.at(0, 0) = top_left_border;
   figure.at(width - 1, 0) = top_right_border;
@@ -30,7 +86,11 @@ Figure Figure::make_box(std::size_t height, std::size_t width, unsigned int x,
   return figure;
 }
 
-Figure Figure::make_tetromino(TetrominoType type, int x, int y) {}
+Figure Figure::make_tetromino(TetrominoType type) {
+  const TetrominoTemplate &tmpl =
+      tetromino_templates[static_cast<size_t>(type)];
+  return Figure(tmpl.height, tmpl.width, tmpl.data);
+}
 
 wchar_t Figure::at(unsigned x, unsigned y) const {
   return buffer_.at(y * width_ + x);
@@ -48,10 +108,6 @@ std::size_t Figure::height() const { return height_; }
 
 std::size_t Figure::width() const { return width_; }
 
-unsigned Figure::x() const { return x_; }
-
-unsigned Figure::y() const { return y_; }
-
 void Figure::fill(const wchar_t ch) {
   for (unsigned y = 0; y < height_; y++) {
     for (unsigned x = 0; x < width_; x++) {
@@ -59,3 +115,5 @@ void Figure::fill(const wchar_t ch) {
     }
   }
 }
+
+void Figure::clear() { std::ranges::fill(buffer_, L'\0'); }

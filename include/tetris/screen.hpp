@@ -33,7 +33,7 @@ public:
   std::size_t height();
   std::size_t width();
 
-  void place_figure(const Figure &figure);
+  void place_figure(const Figure &figure, unsigned x, unsigned y);
 
   void draw();
 

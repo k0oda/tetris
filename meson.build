@@ -14,5 +14,6 @@ executable(
   'src/main.cpp',
   'src/figure.cpp',
   'src/screen.cpp',
+  'src/game.cpp',
   include_directories: include_directories('include'),
 )
