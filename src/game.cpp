@@ -16,6 +16,9 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
   Figure border = Figure::make_box(fh, fw);
   screen_.place_figure(border, x, y);
 
+  top_border_x_ = x;
+  top_border_y_ = y - fh / 2;
+
   spawn_active();
 }
 
@@ -35,8 +38,8 @@ void Game::main_loop() {
 }
 
 void Game::spawn_active() {
-  active_x_ = screen_.width() / 2;
-  active_y_ = screen_.height() / 2 + 3;
+  active_x_ = top_border_x_;
+  active_y_ = top_border_y_ + 2;
 
   active_figure_ = Figure::make_random_tetromino();
 }
