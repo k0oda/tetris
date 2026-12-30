@@ -1,8 +1,5 @@
 #include "include/tetris/game.hpp"
 
-#include <chrono>
-#include <thread>
-
 using namespace tetris;
 
 Game::Game(std::size_t fh, std::size_t fw)
@@ -60,7 +57,8 @@ void Game::handle_input(const InputEvent &event) {
     break;
   case Key::Enter:
   case Key::Space:
-    rotate_active();
+    if (can_rotate_active())
+      rotate_active();
     break;
   case Key::Quit:
     is_running_ = false;
@@ -78,6 +76,24 @@ void Game::spawn_active() {
 
   active_x_ = inner_left_x + inner_width / 2;
   active_y_ = border_top_y_ + 1 + active_figure_.height() / 2;
+}
+
+bool Game::can_rotate_active() {
+  Figure rotated = active_figure_.rotated();
+
+  const int left_x = active_x_ - rotated.width() / 2;
+  const int right_x = left_x + rotated.width() - 1;
+
+  if (left_x <= border_left_x_ || right_x >= border_right_x_)
+    return false;
+
+  const int top_y = active_y_ - rotated.height() / 2;
+  const int bottom_y = top_y + rotated.height() - 1;
+
+  if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
+    return false;
+
+  return true;
 }
 
 void Game::rotate_active() {

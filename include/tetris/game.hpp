@@ -23,6 +23,8 @@ private:
   void handle_input(const InputEvent &event);
 
   void spawn_active();
+
+  bool can_rotate_active();
   void rotate_active();
 
   bool can_move_active(int vx, int vy);
