@@ -3,7 +3,7 @@
 #include "include/tetris/figure.hpp"
 #include "include/tetris/screen.hpp"
 
-#include <cstdlib>
+#include <cstddef>
 
 namespace tetris {
 
@@ -20,6 +20,8 @@ public:
 
 private:
   Screen screen_;
+
+  Figure active_figure_;
 };
 
 } // namespace tetris

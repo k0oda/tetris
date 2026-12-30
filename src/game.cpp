@@ -1,5 +1,4 @@
 #include "include/tetris/game.hpp"
-#include "include/tetris/figure.hpp"
 
 #include <chrono>
 #include <thread>
@@ -10,7 +9,7 @@ Game::Game(std::size_t fh, std::size_t fw)
     : Game(Screen::default_height, Screen::default_width, fh, fw) {}
 
 Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
-    : screen_(sh, sw) {
+    : screen_(sh, sw), active_figure_(Figure::make_random_tetromino()) {
   unsigned x = screen_.width() / 2;
   unsigned y = screen_.height() / 2;
 

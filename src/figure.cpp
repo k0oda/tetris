@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <random>
 #include <stdexcept>
 #include <utility>
 
@@ -95,6 +96,14 @@ Figure Figure::make_tetromino(TetrominoType type) {
   const TetrominoTemplate &tmpl =
       tetromino_templates[static_cast<size_t>(type)];
   return Figure(tmpl.height, tmpl.width, tmpl.data);
+}
+
+Figure Figure::make_random_tetromino() {
+  static std::mt19937 rng{std::random_device{}()};
+  static std::uniform_int_distribution<unsigned> dist(
+      0, static_cast<unsigned>(TetrominoType::Z));
+
+  return make_tetromino(static_cast<TetrominoType>(dist(rng)));
 }
 
 wchar_t Figure::at(unsigned x, unsigned y) const {

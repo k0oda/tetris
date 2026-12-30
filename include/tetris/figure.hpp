@@ -2,7 +2,7 @@
 
 #include "include/tetris/cell.hpp"
 
-#include <cstdlib>
+#include <cstddef>
 #include <string_view>
 #include <vector>
 
@@ -21,6 +21,8 @@ public:
                          wchar_t fill = cell::transparent);
 
   static Figure make_tetromino(TetrominoType type);
+
+  static Figure make_random_tetromino();
 
   wchar_t at(unsigned x, unsigned y) const;
   wchar_t &at(unsigned x, unsigned y);
