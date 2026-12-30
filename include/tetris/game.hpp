@@ -21,12 +21,14 @@ public:
 private:
   void spawn_active();
   void rotate_active();
+
+  bool can_move_active(int vx, int vy);
   void move_active(int vx, int vy);
 
   Screen screen_;
 
-  int border_lt_x_ = 0, border_lt_y_ = 0;
-  int border_br_x_ = 0, border_br_y_ = 0;
+  int border_left_x_ = 0, border_right_x_ = 0;
+  int border_top_y_ = 0, border_bottom_y_ = 0;
 
   Figure active_figure_;
   int active_x_ = 0, active_y_ = 0;

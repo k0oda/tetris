@@ -19,11 +19,11 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
   const unsigned half_fw = fw / 2;
   const unsigned half_fh = fh / 2;
 
-  border_lt_x_ = x - half_fw;
-  border_lt_y_ = y - half_fh;
+  border_left_x_ = x - half_fw;
+  border_top_y_ = y - half_fh;
 
-  border_br_x_ = border_lt_x_ + fw - 1;
-  border_br_y_ = border_lt_y_ + fh - 1;
+  border_right_x_ = border_left_x_ + fw - 1;
+  border_bottom_y_ = border_top_y_ + fh - 1;
 
   spawn_active();
 }
@@ -33,16 +33,11 @@ void Game::main_loop() {
 
   int vy = 1;
 
-  const int cy = (border_lt_y_ + border_br_y_) / 2;
+  const int cy = (border_top_y_ + border_bottom_y_) / 2;
 
   while (true) {
-    const int top_y = active_y_ - static_cast<int>(active_figure_.height() / 2);
-    const int bottom_y = top_y + static_cast<int>(active_figure_.height()) - 1;
-
-    if (bottom_y >= border_br_y_ - 1)
-      vy = -1;
-    else if (top_y <= border_lt_y_ + 1)
-      vy = 1;
+    if (!can_move_active(0, vy))
+      vy = -vy;
 
     if (active_y_ == cy)
       rotate_active();
@@ -57,17 +52,33 @@ void Game::main_loop() {
 void Game::spawn_active() {
   active_figure_ = Figure::make_random_tetromino();
 
-  const int inner_left_x = border_lt_x_ + 1;
-  const int inner_width = border_br_x_ - border_lt_x_ - 1;
+  const int inner_left_x = border_left_x_ + 1;
+  const int inner_width = border_right_x_ - border_left_x_ - 1;
 
   active_x_ = inner_left_x + inner_width / 2;
-  active_y_ = border_lt_y_ + 1 + active_figure_.height() / 2;
+  active_y_ = border_top_y_ + 1 + active_figure_.height() / 2;
 }
 
 void Game::rotate_active() {
   screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
   active_figure_.rotate();
   screen_.place_figure(active_figure_, active_x_, active_y_);
+}
+
+bool Game::can_move_active(int vx, int vy) {
+  const int top_y = (active_y_ + vy) - active_figure_.height() / 2;
+  const int left_x = (active_x_ + vx) - active_figure_.width() / 2;
+
+  const int bottom_y = top_y + active_figure_.height() - 1;
+  const int right_x = left_x + active_figure_.width() - 1;
+
+  if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
+    return false;
+
+  if (left_x <= border_left_x_ || right_x >= border_right_x_)
+    return false;
+
+  return true;
 }
 
 void Game::move_active(int vx, int vy) {
