@@ -29,17 +29,12 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 }
 
 void Game::main_loop() {
+  screen_.place_figure(active_figure_, active_x_, active_y_);
+
   while (true) {
-    screen_.place_figure(active_figure_, active_x_, active_y_);
     screen_.draw();
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
-
-    Figure empty = active_figure_;
-    empty.fill(L' ');
-    screen_.place_figure(empty, active_x_, active_y_);
-    screen_.draw();
-
-    active_figure_.rotate();
+    rotate_active();
   }
 }
 
@@ -48,4 +43,10 @@ void Game::spawn_active() {
 
   active_x_ = (border_lt_x_ + border_br_x_) / 2;
   active_y_ = border_lt_y_ + 1 + active_figure_.height() / 2;
+}
+
+void Game::rotate_active() {
+  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
+  active_figure_.rotate();
+  screen_.place_figure(active_figure_, active_x_, active_y_);
 }

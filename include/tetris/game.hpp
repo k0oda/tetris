@@ -21,6 +21,8 @@ public:
 private:
   void spawn_active();
 
+  void rotate_active();
+
   Screen screen_;
 
   unsigned border_lt_x_ = 0, border_lt_y_ = 0;
