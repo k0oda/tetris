@@ -6,8 +6,8 @@
 
 namespace tetris {
 
-constexpr std::size_t default_field_height = 20;
-constexpr std::size_t default_field_width = 10;
+constexpr std::size_t default_field_height = 22;
+constexpr std::size_t default_field_width = 22;
 
 class Game {
 public:
