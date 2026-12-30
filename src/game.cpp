@@ -49,11 +49,11 @@ void Game::handle_input(const InputEvent &event) {
     break;
   case Key::Left:
     if (can_move_active(-2, 0))
-      move_active(-1, 0);
+      move_active(-2, 0);
     break;
   case Key::Right:
     if (can_move_active(2, 0))
-      move_active(1, 0);
+      move_active(2, 0);
     break;
   case Key::Enter:
   case Key::Space:
