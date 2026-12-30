@@ -6,13 +6,8 @@
 
 using namespace tetris;
 
-Game::Game(std::size_t fh, std::size_t fw) {
-  unsigned x = screen_.width() / 2;
-  unsigned y = screen_.height() / 2;
-
-  Figure border = Figure::make_box(fh, fw);
-  screen_.place_figure(border, x, y);
-}
+Game::Game(std::size_t fh, std::size_t fw)
+    : Game(Screen::default_height, Screen::default_width, fh, fw) {}
 
 Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
     : screen_(sh, sw) {
