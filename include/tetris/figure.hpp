@@ -1,5 +1,7 @@
 #pragma once
 
+#include "include/tetris/cell.hpp"
+
 #include <cstdlib>
 #include <string_view>
 #include <vector>
@@ -10,12 +12,13 @@ enum class TetrominoType { I, O, T, J, L, S, Z };
 
 class Figure {
 public:
-  Figure(std::size_t height, std::size_t width, wchar_t fill = L'\0');
+  Figure(std::size_t height, std::size_t width,
+         wchar_t fill = cell::transparent);
 
   Figure(std::size_t height, std::size_t width, std::wstring_view buffer);
 
   static Figure make_box(std::size_t height, std::size_t width,
-                         wchar_t fill = L'\0');
+                         wchar_t fill = cell::transparent);
 
   static Figure make_tetromino(TetrominoType type);
 
@@ -32,7 +35,11 @@ public:
 
   void fill(const wchar_t ch);
 
+  void fill_significant(const wchar_t ch);
+
   void clear();
+
+  void clear_significant();
 
 private:
   std::size_t height_, width_;

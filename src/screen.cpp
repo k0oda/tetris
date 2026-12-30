@@ -1,4 +1,5 @@
 #include "include/tetris/screen.hpp"
+#include "include/tetris/cell.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -8,15 +9,15 @@
 using namespace tetris;
 
 Screen::Screen(std::size_t height, std::size_t width)
-    : height_(height), width_(width), buffer_(height * width, L' ') {
+    : height_(height), width_(width), buffer_(height * width, cell::empty) {
   frame_.reserve(height_ * (width_ + 1) +
                  4); // +1 for each \n and +4 for caret 1:1 pos
   std::locale::global(std::locale(""));
   std::wcout.imbue(std::locale());
-  std::wcout << "\033[?1049h\033[?25l\033[H" << std::flush;
+  std::wcout << L"\033[?1049h\033[?25l\033[H" << std::flush;
 }
 
-Screen::~Screen() { std::wcout << "\033[?25h\033[?1049l" << std::flush; }
+Screen::~Screen() { std::wcout << L"\033[?25h\033[?1049l" << std::flush; }
 
 wchar_t Screen::at(unsigned x, unsigned y) const {
   return buffer_.at(y * width_ + x);
@@ -45,7 +46,7 @@ void Screen::place_figure(const Figure &figure, unsigned x, unsigned y) {
       const unsigned sx = min_x + fx;
 
       wchar_t ch = figure.at(fx, fy);
-      if (ch != L'\0')
+      if (ch != cell::transparent)
         at(sx, sy) = ch;
     }
   }
@@ -57,7 +58,7 @@ void Screen::draw() {
   const std::wstring_view sv(buffer_.data(), buffer_.size());
   for (std::size_t row{}; row < buffer_.size(); row += width_) {
     frame_.append(sv.substr(row, width_));
-    frame_.push_back('\n');
+    frame_.push_back(L'\n');
   }
 
   std::wcout << frame_ << std::flush;
@@ -65,4 +66,4 @@ void Screen::draw() {
 
 void Screen::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
 
-void Screen::clear() { std::ranges::fill(buffer_, L' '); }
+void Screen::clear() { std::ranges::fill(buffer_, cell::empty); }

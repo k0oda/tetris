@@ -8,11 +8,11 @@
 
 namespace tetris {
 
-constexpr std::size_t default_height = 24;
-constexpr std::size_t default_width = 80;
-
 class Screen {
 public:
+  static constexpr std::size_t default_height = 24;
+  static constexpr std::size_t default_width = 80;
+
   Screen(std::size_t height = default_height,
          std::size_t width = default_width);
 

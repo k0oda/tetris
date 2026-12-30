@@ -6,16 +6,16 @@
 
 namespace tetris {
 
-constexpr std::size_t default_field_height = 22;
-constexpr std::size_t default_field_width = 22;
-
 class Game {
 public:
-  Game(Screen *screen, std::size_t fh = default_field_height,
-       std::size_t fw = default_field_width);
+  static constexpr std::size_t default_height = 22;
+  static constexpr std::size_t default_width = 22;
 
-  Game(std::size_t sh, std::size_t sw, std::size_t fh = default_field_height,
-       std::size_t fw = default_field_width);
+  Game(Screen *screen, std::size_t fh = default_height,
+       std::size_t fw = default_width);
+
+  Game(std::size_t sh, std::size_t sw, std::size_t fh = default_height,
+       std::size_t fw = default_width);
 
   void main_loop();
 

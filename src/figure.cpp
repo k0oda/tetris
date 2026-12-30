@@ -117,7 +117,7 @@ void Figure::rotate() {
   const std::size_t new_h = logical_w;
   const std::size_t new_w = logical_h * 2;
 
-  std::vector<wchar_t> rotated(new_h * new_w, L'\0');
+  std::vector<wchar_t> rotated(new_h * new_w, cell::transparent);
 
   for (unsigned cy = 0; cy < logical_h; cy++) {
     for (unsigned cx = 0; cx < logical_w; cx++) {
@@ -139,4 +139,10 @@ void Figure::rotate() {
 
 void Figure::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
 
-void Figure::clear() { std::ranges::fill(buffer_, L'\0'); }
+void Figure::fill_significant(const wchar_t ch) {
+  std::ranges::replace_if(buffer_, cell::is_significant, ch);
+}
+
+void Figure::clear() { fill(cell::transparent); }
+
+void Figure::clear_significant() { fill_significant(cell::transparent); }
