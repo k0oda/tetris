@@ -12,6 +12,8 @@ enum class TetrominoType { I, O, T, J, L, S, Z };
 
 class Figure {
 public:
+  Figure() = default;
+
   Figure(std::size_t height, std::size_t width,
          wchar_t fill = cell::transparent);
 
@@ -44,7 +46,7 @@ public:
   void clear_significant();
 
 private:
-  std::size_t height_, width_;
+  std::size_t height_ = 0, width_ = 0;
 
   std::vector<wchar_t> buffer_;
 };

@@ -18,10 +18,13 @@ public:
 
   void main_loop();
 
+  void spawn_active();
+
 private:
   Screen screen_;
 
   Figure active_figure_;
+  int active_x_, active_y_;
 };
 
 } // namespace tetris
