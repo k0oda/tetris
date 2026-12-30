@@ -31,17 +31,26 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 void Game::main_loop() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
 
-  int vector_y = 1;
+  int vy = 1;
+
+  const int cy = (border_lt_y_ + border_br_y_) / 2;
+
   while (true) {
-    if (active_y_ >= border_br_y_ - 2)
-      vector_y = -1;
-    else if (active_y_ <= border_lt_y_ + 2)
-      vector_y = 1;
+    const int top_y = active_y_ - static_cast<int>(active_figure_.height() / 2);
+    const int bottom_y = top_y + static_cast<int>(active_figure_.height()) - 1;
+
+    if (bottom_y >= border_br_y_ - 2)
+      vy = -1;
+    else if (top_y <= border_lt_y_ + 1)
+      vy = 1;
+
+    if (active_y_ == cy)
+      rotate_active();
+
+    move_active(0, vy);
 
     screen_.draw();
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    rotate_active();
-    move_active(0, vector_y);
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
   }
 }
 
@@ -58,9 +67,9 @@ void Game::rotate_active() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
 }
 
-void Game::move_active(int vector_x, int vector_y) {
+void Game::move_active(int vx, int vy) {
   screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
-  active_x_ += vector_x;
-  active_y_ += vector_y;
+  active_x_ += vx;
+  active_y_ += vy;
   screen_.place_figure(active_figure_, active_x_, active_y_);
 }

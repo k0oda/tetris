@@ -21,7 +21,7 @@ public:
 private:
   void spawn_active();
   void rotate_active();
-  void move_active(int vector_x, int vector_y);
+  void move_active(int vx, int vy);
 
   Screen screen_;
 
