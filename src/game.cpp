@@ -22,8 +22,8 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
   border_lt_x_ = x - half_fw;
   border_lt_y_ = y - half_fh;
 
-  border_br_x_ = x + half_fw;
-  border_br_y_ = y + half_fh;
+  border_br_x_ = border_lt_x_ + fw - 1;
+  border_br_y_ = border_lt_y_ + fh - 1;
 
   spawn_active();
 }
@@ -39,7 +39,7 @@ void Game::main_loop() {
     const int top_y = active_y_ - static_cast<int>(active_figure_.height() / 2);
     const int bottom_y = top_y + static_cast<int>(active_figure_.height()) - 1;
 
-    if (bottom_y >= border_br_y_ - 2)
+    if (bottom_y >= border_br_y_ - 1)
       vy = -1;
     else if (top_y <= border_lt_y_ + 1)
       vy = 1;
@@ -57,7 +57,10 @@ void Game::main_loop() {
 void Game::spawn_active() {
   active_figure_ = Figure::make_random_tetromino();
 
-  active_x_ = (border_lt_x_ + border_br_x_) / 2;
+  const int inner_left_x = border_lt_x_ + 1;
+  const int inner_width = border_br_x_ - border_lt_x_ - 1;
+
+  active_x_ = inner_left_x + inner_width / 2;
   active_y_ = border_lt_y_ + 1 + active_figure_.height() / 2;
 }
 
