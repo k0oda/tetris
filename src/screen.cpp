@@ -11,7 +11,7 @@ using namespace tetris;
 Screen::Screen(std::size_t height, std::size_t width)
     : height_(height), width_(width), buffer_(height * width, cell::empty) {
   frame_.reserve(height_ * (width_ + 1) +
-                 4); // +1 for each \n and +4 for caret 1:1 pos
+                 3); // +1 for each \n and +3 for caret 1:1 pos
   std::locale::global(std::locale(""));
   std::wcout.imbue(std::locale());
   std::wcout << L"\033[?1049h\033[?25l\033[H" << std::flush;
@@ -27,25 +27,37 @@ wchar_t &Screen::at(unsigned x, unsigned y) {
   return buffer_.at(y * width_ + x);
 }
 
-wchar_t Screen::operator[](unsigned idx) const { return buffer_.at(idx); }
+wchar_t Screen::operator[](unsigned idx) const { return buffer_[idx]; }
 
-wchar_t &Screen::operator[](unsigned idx) { return buffer_.at(idx); }
+wchar_t &Screen::operator[](unsigned idx) { return buffer_[idx]; }
 
-std::size_t Screen::height() { return height_; }
+std::size_t Screen::height() const { return height_; }
 
-std::size_t Screen::width() { return width_; }
+std::size_t Screen::width() const { return width_; }
 
-void Screen::place_figure(const Figure &figure, unsigned x, unsigned y) {
-  const unsigned min_x = x - figure.width() / 2;
-  const unsigned min_y = y - figure.height() / 2;
+void Screen::place_figure(const Figure &figure, int x, int y) {
+  const int fig_w = static_cast<int>(figure.width());
+  const int fig_h = static_cast<int>(figure.height());
 
-  for (std::size_t fy = 0; fy < figure.height(); fy++) {
-    const unsigned sy = min_y + fy;
+  const int scr_w = static_cast<int>(width_);
+  const int scr_h = static_cast<int>(height_);
 
-    for (std::size_t fx = 0; fx < figure.width(); fx++) {
-      const unsigned sx = min_x + fx;
+  const int min_x = x - fig_w / 2;
+  const int min_y = y - fig_h / 2;
 
-      wchar_t ch = figure.at(fx, fy);
+  for (int fy = 0; fy < fig_h; fy++) {
+    const int sy = min_y + fy;
+
+    if (sy < 0 || sy >= scr_h)
+      continue;
+
+    for (int fx = 0; fx < fig_w; fx++) {
+      const int sx = min_x + fx;
+
+      if (sx < 0 || sx >= scr_w)
+        continue;
+
+      const wchar_t ch = figure.at(fx, fy);
       if (ch != cell::transparent)
         at(sx, sy) = ch;
     }

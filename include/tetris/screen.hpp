@@ -2,7 +2,7 @@
 
 #include "include/tetris/figure.hpp"
 
-#include <cstdlib>
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -30,10 +30,10 @@ public:
   wchar_t operator[](unsigned idx) const;
   wchar_t &operator[](unsigned idx);
 
-  std::size_t height();
-  std::size_t width();
+  std::size_t height() const;
+  std::size_t width() const;
 
-  void place_figure(const Figure &figure, unsigned x, unsigned y);
+  void place_figure(const Figure &figure, int x, int y);
 
   void draw();
 
