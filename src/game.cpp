@@ -16,8 +16,14 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
   Figure border = Figure::make_box(fh, fw);
   screen_.place_figure(border, x, y);
 
-  top_border_x_ = x;
-  top_border_y_ = y - fh / 2;
+  const unsigned half_fw = fw / 2;
+  const unsigned half_fh = fh / 2;
+
+  border_lt_x_ = x - half_fw;
+  border_lt_y_ = y - half_fh;
+
+  border_br_x_ = x + half_fw;
+  border_br_y_ = y + half_fh;
 
   spawn_active();
 }
@@ -38,8 +44,8 @@ void Game::main_loop() {
 }
 
 void Game::spawn_active() {
-  active_x_ = top_border_x_;
-  active_y_ = top_border_y_ + 2;
-
   active_figure_ = Figure::make_random_tetromino();
+
+  active_x_ = (border_lt_x_ + border_br_x_) / 2;
+  active_y_ = border_lt_y_ + 1 + active_figure_.height() / 2;
 }

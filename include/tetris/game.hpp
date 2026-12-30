@@ -18,12 +18,13 @@ public:
 
   void main_loop();
 
+private:
   void spawn_active();
 
-private:
   Screen screen_;
 
-  unsigned top_border_x_ = 0, top_border_y_ = 0;
+  unsigned border_lt_x_ = 0, border_lt_y_ = 0;
+  unsigned border_br_x_ = 0, border_br_y_ = 0;
 
   Figure active_figure_;
   int active_x_ = 0, active_y_ = 0;
