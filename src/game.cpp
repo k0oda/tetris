@@ -22,25 +22,15 @@ void Game::main_loop() {
   unsigned y = screen_.height() / 2;
 
   while (true) {
-    for (int i = 0; i <= static_cast<int>(TetrominoType::Z); i++) {
-      auto tetr = Figure::make_tetromino(static_cast<TetrominoType>(i));
-      screen_.place_figure(tetr, x, y);
-      screen_.draw();
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    screen_.place_figure(active_figure_, x, y);
+    screen_.draw();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
-      tetr.fill(L' ');
-      screen_.place_figure(tetr, x, y);
-      screen_.draw();
+    Figure empty = active_figure_;
+    empty.fill(L' ');
+    screen_.place_figure(empty, x, y);
+    screen_.draw();
 
-      tetr = Figure::make_tetromino(static_cast<TetrominoType>(i));
-      tetr.rotate();
-      screen_.place_figure(tetr, x, y);
-      screen_.draw();
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
-
-      tetr.fill(L' ');
-      screen_.place_figure(tetr, x, y);
-      screen_.draw();
-    }
+    active_figure_.rotate();
   }
 }
