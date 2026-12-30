@@ -68,12 +68,17 @@ void Screen::render() {
   frame_ = L"\033[H";
 
   const std::wstring_view sv(buffer_.data(), buffer_.size());
-  for (std::size_t row{}; row < buffer_.size(); row += width_) {
+  const std::size_t last_row = buffer_.size() - width_;
+
+  for (std::size_t row{}; row < last_row; row += width_) {
     frame_.append(sv.substr(row, width_));
     frame_.push_back(L'\n');
   }
 
-  std::wcout << frame_ << std::flush;
+  frame_.append(sv.substr(last_row, width_));
+
+  std::wcout.write(frame_.data(), frame_.size());
+  std::wcout.flush();
 }
 
 void Screen::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }

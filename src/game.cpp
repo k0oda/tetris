@@ -60,6 +60,7 @@ void Game::handle_input(const InputEvent &event) {
     if (can_rotate_active())
       rotate_active();
     break;
+  case Key::Escape:
   case Key::Quit:
     is_running_ = false;
     break;
