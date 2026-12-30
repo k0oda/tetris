@@ -35,7 +35,7 @@ public:
 
   void place_figure(const Figure &figure, int x, int y);
 
-  void draw();
+  void render();
 
   void fill(const wchar_t ch);
 

@@ -20,9 +20,9 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
   const unsigned half_fh = fh / 2;
 
   border_left_x_ = x - half_fw;
-  border_top_y_ = y - half_fh;
-
   border_right_x_ = border_left_x_ + fw - 1;
+
+  border_top_y_ = y - half_fh;
   border_bottom_y_ = border_top_y_ + fh - 1;
 
   spawn_active();
@@ -44,7 +44,7 @@ void Game::main_loop() {
 
     move_active(0, vy);
 
-    screen_.draw();
+    screen_.render();
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
   }
 }

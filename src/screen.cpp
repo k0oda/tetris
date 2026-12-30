@@ -64,7 +64,7 @@ void Screen::place_figure(const Figure &figure, int x, int y) {
   }
 }
 
-void Screen::draw() {
+void Screen::render() {
   frame_ = L"\033[H";
 
   const std::wstring_view sv(buffer_.data(), buffer_.size());
