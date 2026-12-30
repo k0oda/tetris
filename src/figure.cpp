@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <utility>
 
 using namespace tetris;
 using namespace std::literals;
@@ -107,6 +108,34 @@ wchar_t &Figure::operator[](unsigned int idx) { return buffer_.at(idx); }
 std::size_t Figure::height() const { return height_; }
 
 std::size_t Figure::width() const { return width_; }
+
+void Figure::rotate() {
+  const std::size_t logical_w =
+      width_ / 2; // We use 2 chars for one cell for terminal proportions
+  const std::size_t logical_h = height_;
+
+  const std::size_t new_h = logical_w;
+  const std::size_t new_w = logical_h * 2;
+
+  std::vector<wchar_t> rotated(new_h * new_w, L'\0');
+
+  for (unsigned cy = 0; cy < logical_h; cy++) {
+    for (unsigned cx = 0; cx < logical_w; cx++) {
+      const unsigned new_cx = logical_h - 1 - cy;
+      const unsigned new_cy = cx;
+
+      const std::size_t old_idx = cy * width_ + cx * 2;
+      const std::size_t new_idx = new_cy * new_w + new_cx * 2;
+
+      rotated[new_idx] = buffer_[old_idx];
+      rotated[new_idx + 1] = buffer_[old_idx + 1];
+    }
+  }
+
+  height_ = new_h;
+  width_ = new_w;
+  buffer_ = std::move(rotated);
+}
 
 void Figure::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
 

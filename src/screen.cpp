@@ -35,14 +35,14 @@ std::size_t Screen::height() { return height_; }
 std::size_t Screen::width() { return width_; }
 
 void Screen::place_figure(const Figure &figure, unsigned x, unsigned y) {
-  unsigned min_x = x - figure.width() / 2;
-  unsigned min_y = y - figure.height() / 2;
+  const unsigned min_x = x - figure.width() / 2;
+  const unsigned min_y = y - figure.height() / 2;
 
   for (std::size_t fy = 0; fy < figure.height(); fy++) {
-    unsigned sy = min_y + fy;
+    const unsigned sy = min_y + fy;
 
     for (std::size_t fx = 0; fx < figure.width(); fx++) {
-      unsigned sx = min_x + fx;
+      const unsigned sx = min_x + fx;
 
       wchar_t ch = figure.at(fx, fy);
       if (ch != L'\0')
@@ -54,7 +54,7 @@ void Screen::place_figure(const Figure &figure, unsigned x, unsigned y) {
 void Screen::draw() {
   frame_ = L"\033[H";
 
-  std::wstring_view sv(buffer_.data(), buffer_.size());
+  const std::wstring_view sv(buffer_.data(), buffer_.size());
   for (std::size_t row{}; row < buffer_.size(); row += width_) {
     frame_.append(sv.substr(row, width_));
     frame_.push_back('\n');

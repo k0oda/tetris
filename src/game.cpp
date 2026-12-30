@@ -28,6 +28,16 @@ void Game::main_loop() {
       tetr.fill(L' ');
       screen_->place_figure(tetr, x, y);
       screen_->draw();
+
+      tetr = Figure::make_tetromino(static_cast<TetrominoType>(i));
+      tetr.rotate();
+      screen_->place_figure(tetr, x, y);
+      screen_->draw();
+      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+      tetr.fill(L' ');
+      screen_->place_figure(tetr, x, y);
+      screen_->draw();
     }
   }
 }

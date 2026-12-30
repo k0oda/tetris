@@ -28,6 +28,8 @@ public:
   std::size_t height() const;
   std::size_t width() const;
 
+  void rotate();
+
   void fill(const wchar_t ch);
 
   void clear();
