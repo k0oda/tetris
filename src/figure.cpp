@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <stdexcept>
 #include <utility>
 
 using namespace tetris;
@@ -66,6 +67,9 @@ Figure::Figure(std::size_t height, std::size_t width, std::wstring_view buffer)
     : height_{height}, width_{width}, buffer_(buffer.begin(), buffer.end()) {}
 
 Figure Figure::make_box(std::size_t height, std::size_t width, wchar_t fill) {
+  if (height < 2 || width < 2)
+    throw std::invalid_argument("Height and width must be at least 2");
+
   Figure figure(height, width, fill);
 
   figure.at(0, 0) = top_left_border;
@@ -101,9 +105,9 @@ wchar_t &Figure::at(unsigned x, unsigned y) {
   return buffer_.at(y * width_ + x);
 }
 
-wchar_t Figure::operator[](unsigned idx) const { return buffer_.at(idx); }
+wchar_t Figure::operator[](unsigned idx) const { return buffer_[idx]; }
 
-wchar_t &Figure::operator[](unsigned int idx) { return buffer_.at(idx); }
+wchar_t &Figure::operator[](unsigned int idx) { return buffer_[idx]; }
 
 std::size_t Figure::height() const { return height_; }
 
