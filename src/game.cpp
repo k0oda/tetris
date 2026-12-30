@@ -31,10 +31,17 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 void Game::main_loop() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
 
+  int vector_y = 1;
   while (true) {
+    if (active_y_ >= border_br_y_ - 2)
+      vector_y = -1;
+    else if (active_y_ <= border_lt_y_ + 2)
+      vector_y = 1;
+
     screen_.draw();
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     rotate_active();
+    move_active(0, vector_y);
   }
 }
 
@@ -48,5 +55,12 @@ void Game::spawn_active() {
 void Game::rotate_active() {
   screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
   active_figure_.rotate();
+  screen_.place_figure(active_figure_, active_x_, active_y_);
+}
+
+void Game::move_active(int vector_x, int vector_y) {
+  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
+  active_x_ += vector_x;
+  active_y_ += vector_y;
   screen_.place_figure(active_figure_, active_x_, active_y_);
 }

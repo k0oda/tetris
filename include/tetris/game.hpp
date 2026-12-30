@@ -20,13 +20,13 @@ public:
 
 private:
   void spawn_active();
-
   void rotate_active();
+  void move_active(int vector_x, int vector_y);
 
   Screen screen_;
 
-  unsigned border_lt_x_ = 0, border_lt_y_ = 0;
-  unsigned border_br_x_ = 0, border_br_y_ = 0;
+  int border_lt_x_ = 0, border_lt_y_ = 0;
+  int border_br_x_ = 0, border_br_y_ = 0;
 
   Figure active_figure_;
   int active_x_ = 0, active_y_ = 0;
