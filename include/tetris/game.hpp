@@ -20,6 +20,8 @@ public:
   void main_loop();
 
 private:
+  void handle_input(const InputEvent &event);
+
   void spawn_active();
   void rotate_active();
 
@@ -28,6 +30,8 @@ private:
 
   Screen screen_;
   Input input_;
+
+  bool is_running_ = true;
 
   int border_left_x_ = 0, border_right_x_ = 0;
   int border_top_y_ = 0, border_bottom_y_ = 0;

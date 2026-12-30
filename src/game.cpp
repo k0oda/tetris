@@ -30,44 +30,43 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 
 void Game::main_loop() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
+  screen_.render();
 
-  int vx = 0;
-  int vy = 0;
-
-  while (true) {
-    vx = 0;
-    vy = 0;
-
+  while (is_running_) {
     if (auto event = input_.read(16)) {
-      switch (event->key) {
-      case Key::Up:
-        vy = -1;
-        break;
-      case Key::Down:
-        vy = 1;
-        break;
-      case Key::Left:
-        vx = -1;
-        break;
-      case Key::Right:
-        vx = 1;
-        break;
-      case Key::Enter:
-      case Key::Space:
-        rotate_active();
-        break;
-      case Key::Quit:
-        return;
-      default:
-        break;
-      }
+      handle_input(*event);
+      screen_.render();
     }
+  }
+}
 
-    if (can_move_active(vx, vy))
-      move_active(vx, vy);
-
-    screen_.render();
-    // std::this_thread::sleep_for(std::chrono::milliseconds(250));
+void Game::handle_input(const InputEvent &event) {
+  switch (event.key) {
+  case Key::Up:
+    if (can_move_active(0, -1))
+      move_active(0, -1);
+    break;
+  case Key::Down:
+    if (can_move_active(0, 1))
+      move_active(0, 1);
+    break;
+  case Key::Left:
+    if (can_move_active(-2, 0))
+      move_active(-1, 0);
+    break;
+  case Key::Right:
+    if (can_move_active(2, 0))
+      move_active(1, 0);
+    break;
+  case Key::Enter:
+  case Key::Space:
+    rotate_active();
+    break;
+  case Key::Quit:
+    is_running_ = false;
+    break;
+  default:
+    break;
   }
 }
 
