@@ -31,21 +31,43 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 void Game::main_loop() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
 
-  int vy = 1;
-
-  const int cy = (border_top_y_ + border_bottom_y_) / 2;
+  int vx = 0;
+  int vy = 0;
 
   while (true) {
-    if (!can_move_active(0, vy))
-      vy = -vy;
+    vx = 0;
+    vy = 0;
 
-    if (active_y_ == cy)
-      rotate_active();
+    if (auto event = input_.read(16)) {
+      switch (event->key) {
+      case Key::Up:
+        vy = -1;
+        break;
+      case Key::Down:
+        vy = 1;
+        break;
+      case Key::Left:
+        vx = -1;
+        break;
+      case Key::Right:
+        vx = 1;
+        break;
+      case Key::Enter:
+      case Key::Space:
+        rotate_active();
+        break;
+      case Key::Quit:
+        return;
+      default:
+        break;
+      }
+    }
 
-    move_active(0, vy);
+    if (can_move_active(vx, vy))
+      move_active(vx, vy);
 
     screen_.render();
-    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    // std::this_thread::sleep_for(std::chrono::milliseconds(250));
   }
 }
 

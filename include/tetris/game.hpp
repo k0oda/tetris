@@ -1,6 +1,7 @@
 #pragma once
 
 #include "include/tetris/figure.hpp"
+#include "include/tetris/input.hpp"
 #include "include/tetris/screen.hpp"
 
 #include <cstddef>
@@ -26,6 +27,7 @@ private:
   void move_active(int vx, int vy);
 
   Screen screen_;
+  Input input_;
 
   int border_left_x_ = 0, border_right_x_ = 0;
   int border_top_y_ = 0, border_bottom_y_ = 0;
