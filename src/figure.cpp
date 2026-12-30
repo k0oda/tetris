@@ -1,4 +1,5 @@
 #include "include/tetris/figure.hpp"
+#include "tetris/cell.hpp"
 
 #include <algorithm>
 #include <array>
@@ -150,6 +151,12 @@ void Figure::rotate() {
   buffer_ = std::move(rotated);
 }
 
+Figure Figure::rotated() const {
+  Figure copy = *this;
+  copy.rotate();
+  return copy;
+}
+
 void Figure::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
 
 void Figure::fill_significant(const wchar_t ch) {
@@ -159,3 +166,19 @@ void Figure::fill_significant(const wchar_t ch) {
 void Figure::clear() { fill(cell::transparent); }
 
 void Figure::clear_significant() { fill_significant(cell::transparent); }
+
+Figure Figure::cleared() const {
+  Figure copy = *this;
+  copy.clear_significant();
+  return copy;
+}
+
+void Figure::erase() { fill(cell::empty); }
+
+void Figure::erase_significant() { fill_significant(cell::empty); }
+
+Figure Figure::erased() const {
+  Figure copy = *this;
+  copy.erase_significant();
+  return copy;
+}

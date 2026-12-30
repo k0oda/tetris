@@ -36,14 +36,18 @@ public:
   std::size_t width() const;
 
   void rotate();
+  Figure rotated() const;
 
   void fill(const wchar_t ch);
-
   void fill_significant(const wchar_t ch);
 
   void clear();
-
   void clear_significant();
+  Figure cleared() const;
+
+  void erase();
+  void erase_significant();
+  Figure erased() const;
 
 private:
   std::size_t height_ = 0, width_ = 0;
