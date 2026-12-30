@@ -63,4 +63,6 @@ void Screen::draw() {
   std::wcout << frame_ << std::flush;
 }
 
+void Screen::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
+
 void Screen::clear() { std::ranges::fill(buffer_, L' '); }

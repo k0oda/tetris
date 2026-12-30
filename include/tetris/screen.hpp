@@ -37,6 +37,8 @@ public:
 
   void draw();
 
+  void fill(const wchar_t ch);
+
   void clear();
 
 private:

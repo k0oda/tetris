@@ -108,12 +108,6 @@ std::size_t Figure::height() const { return height_; }
 
 std::size_t Figure::width() const { return width_; }
 
-void Figure::fill(const wchar_t ch) {
-  for (unsigned y = 0; y < height_; y++) {
-    for (unsigned x = 0; x < width_; x++) {
-      at(x, y) = ch;
-    }
-  }
-}
+void Figure::fill(const wchar_t ch) { std::ranges::fill(buffer_, ch); }
 
 void Figure::clear() { std::ranges::fill(buffer_, L'\0'); }
