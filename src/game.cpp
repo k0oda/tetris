@@ -1,6 +1,9 @@
 #include "include/tetris/game.hpp"
 
+#include <chrono>
+
 using namespace tetris;
+using namespace std::chrono_literals;
 
 Game::Game(std::size_t fh, std::size_t fw)
     : Game(Screen::default_height, Screen::default_width, fh, fw) {}
@@ -26,12 +29,43 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 }
 
 void Game::main_loop() {
+  using clock = std::chrono::steady_clock;
+
   screen_.place_figure(active_figure_, active_x_, active_y_);
   screen_.render();
 
+  auto drop_interval = 500ms;
+  auto next_drop = clock::now() + drop_interval;
+
   while (is_running_) {
-    if (auto event = input_.read(16)) {
+    const auto now = clock::now();
+
+    int timeout_ms = 0;
+    if (next_drop > now) {
+      auto remaining =
+          std::chrono::ceil<std::chrono::milliseconds>(next_drop - now);
+      timeout_ms = static_cast<int>(remaining.count());
+    }
+
+    if (const auto event = input_.read(timeout_ms)) {
       handle_input(*event);
+      screen_.render();
+    }
+
+    if (clock::now() >= next_drop) {
+      if (can_move_active(0, 1))
+        move_active(0, 1);
+      else {
+        spawn_active();
+        screen_.place_figure(active_figure_, active_x_, active_y_);
+      }
+
+      next_drop += drop_interval;
+
+      if (next_drop <= clock::now()) {
+        next_drop = clock::now() + drop_interval;
+      }
+
       screen_.render();
     }
   }
