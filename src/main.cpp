@@ -4,8 +4,7 @@
 using namespace tetris;
 
 int main() {
-  Screen screen{};
-  Game game(&screen, 22, 22);
+  Game game{};
 
   game.main_loop();
 
