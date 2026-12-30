@@ -66,17 +66,21 @@ void Game::rotate_active() {
 }
 
 bool Game::can_move_active(int vx, int vy) {
-  const int top_y = (active_y_ + vy) - active_figure_.height() / 2;
-  const int left_x = (active_x_ + vx) - active_figure_.width() / 2;
+  if (vx != 0) {
+    const int left_x = (active_x_ + vx) - active_figure_.width() / 2;
+    const int right_x = left_x + active_figure_.width() - 1;
 
-  const int bottom_y = top_y + active_figure_.height() - 1;
-  const int right_x = left_x + active_figure_.width() - 1;
+    if (left_x <= border_left_x_ || right_x >= border_right_x_)
+      return false;
+  }
 
-  if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
-    return false;
+  if (vy != 0) {
+    const int top_y = (active_y_ + vy) - active_figure_.height() / 2;
+    const int bottom_y = top_y + active_figure_.height() - 1;
 
-  if (left_x <= border_left_x_ || right_x >= border_right_x_)
-    return false;
+    if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
+      return false;
+  }
 
   return true;
 }
