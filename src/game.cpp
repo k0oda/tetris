@@ -33,10 +33,10 @@ void Game::init(std::size_t fh, std::size_t fw) {
   draw_score();
 }
 
-void Game::run() {
+unsigned Game::run() {
   using clock = std::chrono::steady_clock;
 
-  spawn_active();
+  try_spawn();
   screen_.render();
 
   auto drop_interval = 500ms;
@@ -61,7 +61,10 @@ void Game::run() {
       if (!try_move(0, cell::height)) {
         check_well();
         draw_score();
-        spawn_active();
+        if (!try_spawn()) {
+          is_running_ = false;
+          break;
+        }
       }
 
       next_drop += drop_interval;
@@ -73,6 +76,8 @@ void Game::run() {
       screen_.render();
     }
   }
+
+  return score_;
 }
 
 void Game::handle_input(const InputEvent &event) {
@@ -98,16 +103,23 @@ void Game::handle_input(const InputEvent &event) {
   }
 }
 
-void Game::spawn_active() {
+bool Game::try_spawn() {
   active_ = Figure::make_random_tetromino();
 
   const int inner_width = border_right_x_ - border_left_x_ - 1;
   const int free_width = inner_width - static_cast<int>(active_.width());
 
-  active_x_ = border_left_x_ + 1 + cell::half_aligned(free_width);
-  active_y_ = border_top_y_ + 1;
+  const int new_x = border_left_x_ + 1 + cell::half_aligned(free_width);
+  const int new_y = border_top_y_ + 1;
 
-  screen_.place_figure(active_, active_x_, active_y_);
+  const bool ok = screen_.can_place_figure(active_, new_x, new_y);
+  if (ok) {
+    active_x_ = new_x;
+    active_y_ = new_y;
+    screen_.place_figure(active_, active_x_, active_y_);
+  }
+
+  return ok;
 }
 
 bool Game::try_rotate() {

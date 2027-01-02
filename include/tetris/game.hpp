@@ -17,14 +17,14 @@ public:
 
   Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw);
 
-  void run();
+  unsigned run();
 
 private:
   void init(std::size_t fh, std::size_t fw);
 
   void handle_input(const InputEvent &event);
 
-  void spawn_active();
+  bool try_spawn();
 
   bool try_rotate();
 
