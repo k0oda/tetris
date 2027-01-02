@@ -10,35 +10,65 @@ Once a horizontal line of the playfield is filled with blocks it disappears, gra
 
 The objective is to score as many points as possible while keeping the stack from reaching the top, at which point the game ends.
 
-### Compatibility
-> This game is designed for UNIX-like systems.
-> It will not work properly on Windows.
+## Requirements
+
+- A Unix-like system (Windows is not supported)
+- A terminal with UTF-8 support, at least 22x24 for default field
+- A C++ compiler with C++20 support (e.g., `g++` or `clang++`)
+- [Meson](https://mesonbuild.com/) and [Ninja](https://ninja-build.org/)
 
 ## Build
 
 ### Prerequisites
-
-- A C++ compiler with C++20 support (e.g., `g++` or `clang++`)
-- [Meson](https://mesonbuild.com/) and [Ninja](https://ninja-build.org/)
 
 ```sh
 meson setup build
 meson compile -C build
 ```
 
+## Install
+
+Install for current user (make sure `~/.local/bin` is in your `PATH`):
+
+```sh
+meson setup build --wipe --buildtype=release --prefix="$HOME/.local"
+meson install -C build
+```
+
+To uninstall:
+
+```sh
+ninja -C build uninstall
+```
+
 ## Usage
 
 ```sh
-./build/tetris
+tetris [options]
+```
+
+| Option                  | Description          | Default |
+|-------------------------|----------------------|---------|
+| `--difficulty <LEVEL>`  | `easy`, `medium`, `hard` | `easy` |
+| `--height <ROWS>`       | Well height, 4–100   | `20`    |
+| `--width <COLS>`        | Well width, 4–100    | `10`    |
+| `-h`, `--help`          | Show help            |         |
+
+Example:
+
+```sh
+tetris --difficulty hard --width 12
 ```
 
 ### Controls
 
-* `←` / `→`: Move active tetromino left or right.
-* `↑`: Rotate active tetromino.
-* `↓`: Soft drop (active tetromino moves downwards faster, granting 1 point per line passed).
-* `Space`: Hard drop (active tetromino falls straight to bottom, granting 2 points per line passed).
-* `Q` / `Esc`: Exit.
+| Key       | Action     |
+|-----------|------------|
+| `←` / `→` | Move       |
+| `↑`       | Rotate     |
+| `↓`       | Soft drop  |
+| `Space`   | Hard drop  |
+| `Q` / `Esc` | Quit     |
 
 ## License
 

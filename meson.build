@@ -17,4 +17,5 @@ executable(
   'src/game.cpp',
   'src/input.cpp',
   include_directories: include_directories('include'),
+  install: true,
 )
