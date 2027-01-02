@@ -32,6 +32,8 @@ private:
 
   void check_well();
 
+  void draw_score();
+
   Screen screen_;
   Input input_;
 
@@ -42,6 +44,8 @@ private:
 
   Figure active_;
   int active_x_ = 0, active_y_ = 0;
+
+  unsigned score_ = 0;
 };
 
 } // namespace tetris

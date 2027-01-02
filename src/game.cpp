@@ -1,11 +1,15 @@
 #include "include/tetris/game.hpp"
 #include "include/tetris/cell.hpp"
 
+#include <array>
 #include <chrono>
 #include <stdexcept>
+#include <string>
 
 using namespace tetris;
 using namespace std::chrono_literals;
+
+static constexpr std::array<unsigned, 5> points{0, 100, 300, 500, 800};
 
 Game::Game(std::size_t fh, std::size_t fw) : screen_() { init(fh, fw); }
 
@@ -26,6 +30,7 @@ void Game::init(std::size_t fh, std::size_t fw) {
   border_bottom_y_ = border_top_y_ + fh - 1;
 
   screen_.place_figure(Figure::make_box(fh, fw), border_left_x_, border_top_y_);
+  draw_score();
 }
 
 void Game::main_loop() {
@@ -55,6 +60,7 @@ void Game::main_loop() {
     if (clock::now() >= next_drop) {
       if (!try_move(0, cell::height)) {
         check_well();
+        draw_score();
         spawn_active();
       }
 
@@ -151,6 +157,8 @@ void Game::check_well() {
 
   int dst = bottom;
 
+  unsigned cleared = 0;
+
   for (int src = bottom; src >= top; src--) {
     bool is_full = true;
     for (int col = left; col < right; col++) {
@@ -160,8 +168,10 @@ void Game::check_well() {
       }
     }
 
-    if (is_full)
+    if (is_full) {
+      cleared++;
       continue;
+    }
 
     if (dst != src) {
       for (int col = left; col < right; col++)
@@ -174,4 +184,14 @@ void Game::check_well() {
     for (int col = left; col < right; col++)
       screen_.at(col, dst) = cell::empty;
   }
+
+  score_ += points[cleared];
+}
+
+void Game::draw_score() {
+  const std::wstring text = L"Score: " + std::to_wstring(score_);
+  const int y = static_cast<int>(border_top_y_) - 1;
+  const int x = static_cast<int>(border_left_x_);
+
+  screen_.place_text(text, x, y);
 }

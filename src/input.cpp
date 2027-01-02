@@ -2,7 +2,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <optional>
 #include <poll.h>
 #include <stdexcept>
 #include <stdlib.h>

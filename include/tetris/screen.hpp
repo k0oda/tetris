@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -37,6 +38,8 @@ public:
 
   bool can_place_figure(const Figure &figure, int x, int y);
   void place_figure(const Figure &figure, int x, int y);
+
+  void place_text(std::wstring_view text, int x, int y);
 
   void render();
 

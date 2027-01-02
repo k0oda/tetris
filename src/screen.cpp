@@ -3,8 +3,6 @@
 
 #include <algorithm>
 #include <iostream>
-#include <string>
-#include <string_view>
 #include <sys/ioctl.h>
 #include <unistd.h>
 
@@ -87,6 +85,22 @@ void Screen::place_figure(const Figure &figure, int x, int y) {
       if (ch != cell::transparent)
         at(sx, sy) = ch;
     }
+  }
+}
+
+void Screen::place_text(std::wstring_view text, int x, int y) {
+  const int scr_w = static_cast<int>(width_);
+  const int scr_h = static_cast<int>(height_);
+
+  if (y < 0 || y >= scr_h)
+    return;
+
+  for (std::size_t i = 0; i < text.size(); i++) {
+    const int sx = x + i;
+    if (sx < 0 || sx >= scr_w)
+      continue;
+
+    at(sx, y) = text[i];
   }
 }
 
