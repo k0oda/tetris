@@ -51,6 +51,21 @@ std::size_t Screen::height() const { return height_; }
 
 std::size_t Screen::width() const { return width_; }
 
+bool Screen::can_place_figure(const Figure &figure, int x, int y) {
+  const int width = static_cast<int>(figure.width());
+  const int height = static_cast<int>(figure.height());
+
+  for (int row = 0; row < height; row++) {
+    for (int col = 0; col < width; col++) {
+      if (cell::is_significant(figure.at(col, row)) &&
+          cell::is_significant(at(x + col, y + row)))
+        return false;
+    }
+  }
+
+  return true;
+}
+
 void Screen::place_figure(const Figure &figure, int x, int y) {
   const int fig_w = static_cast<int>(figure.width());
   const int fig_h = static_cast<int>(figure.height());
@@ -58,18 +73,13 @@ void Screen::place_figure(const Figure &figure, int x, int y) {
   const int scr_w = static_cast<int>(width_);
   const int scr_h = static_cast<int>(height_);
 
-  const int min_x = x - fig_w / 2;
-  const int min_y = y - fig_h / 2;
-
   for (int fy = 0; fy < fig_h; fy++) {
-    const int sy = min_y + fy;
-
+    const int sy = y + fy;
     if (sy < 0 || sy >= scr_h)
       continue;
 
     for (int fx = 0; fx < fig_w; fx++) {
-      const int sx = min_x + fx;
-
+      const int sx = x + fx;
       if (sx < 0 || sx >= scr_w)
         continue;
 

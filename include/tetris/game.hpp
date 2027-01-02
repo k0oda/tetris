@@ -26,8 +26,6 @@ private:
 
   void spawn_active();
 
-  bool can_place(const Figure &figure, int x, int y);
-
   bool try_rotate();
 
   bool try_move(int vx, int vy);
@@ -40,7 +38,7 @@ private:
   int border_left_x_ = 0, border_right_x_ = 0;
   int border_top_y_ = 0, border_bottom_y_ = 0;
 
-  Figure active_figure_;
+  Figure active_;
   int active_x_ = 0, active_y_ = 0;
 };
 

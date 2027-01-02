@@ -34,6 +34,7 @@ public:
   std::size_t height() const;
   std::size_t width() const;
 
+  bool can_place_figure(const Figure &figure, int x, int y);
   void place_figure(const Figure &figure, int x, int y);
 
   void render();

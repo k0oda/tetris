@@ -1,5 +1,4 @@
 #include "include/tetris/game.hpp"
-#include "include/tetris/cell.hpp"
 
 #include <chrono>
 #include <stdexcept>
@@ -19,20 +18,13 @@ void Game::init(std::size_t fh, std::size_t fw) {
     throw std::runtime_error(
         "field dimensions are bigger than screen dimensions");
 
-  const unsigned x = screen_.width() / 2;
-  const unsigned y = screen_.height() / 2;
-
-  Figure border = Figure::make_box(fh, fw);
-  screen_.place_figure(border, x, y);
-
-  const unsigned half_fw = fw / 2;
-  const unsigned half_fh = fh / 2;
-
-  border_left_x_ = x - half_fw;
+  border_left_x_ = (screen_.width() - fw) / 2;
   border_right_x_ = border_left_x_ + fw - 1;
 
-  border_top_y_ = y - half_fh;
+  border_top_y_ = (screen_.height() - fh) / 2;
   border_bottom_y_ = border_top_y_ + fh - 1;
+
+  screen_.place_figure(Figure::make_box(fh, fw), border_left_x_, border_top_y_);
 
   spawn_active();
 }
@@ -40,7 +32,7 @@ void Game::init(std::size_t fh, std::size_t fw) {
 void Game::main_loop() {
   using clock = std::chrono::steady_clock;
 
-  screen_.place_figure(active_figure_, active_x_, active_y_);
+  screen_.place_figure(active_, active_x_, active_y_);
   screen_.render();
 
   auto drop_interval = 500ms;
@@ -64,7 +56,7 @@ void Game::main_loop() {
     if (clock::now() >= next_drop) {
       if (!try_move(0, 1)) {
         spawn_active();
-        screen_.place_figure(active_figure_, active_x_, active_y_);
+        screen_.place_figure(active_, active_x_, active_y_);
       }
 
       next_drop += drop_interval;
@@ -102,59 +94,49 @@ void Game::handle_input(const InputEvent &event) {
 }
 
 void Game::spawn_active() {
-  active_figure_ = Figure::make_random_tetromino();
+  active_ = Figure::make_random_tetromino();
 
-  const int inner_left_x = border_left_x_ + 1;
   const int inner_width = border_right_x_ - border_left_x_ - 1;
+  const int free_width = inner_width - static_cast<int>(active_.width());
 
-  active_x_ = inner_left_x + inner_width / 2;
-  active_y_ = border_top_y_ + 1 + active_figure_.height() / 2;
-}
-
-bool Game::can_place(const Figure &figure, int x, int y) {
-  const int width = static_cast<int>(figure.width());
-  const int height = static_cast<int>(figure.height());
-
-  const int left_x = x - width / 2;
-  const int top_y = y - height / 2;
-
-  for (int row = 0; row < height; row++) {
-    for (int col = 0; col < width; col++) {
-      if (!cell::is_significant(figure.at(col, row)))
-        continue;
-
-      const int sx = left_x + col;
-      const int sy = top_y + row;
-
-      if (cell::is_significant(screen_.at(sx, sy)))
-        return false;
-    }
-  }
-
-  return true;
+  active_x_ = border_left_x_ + 1 + free_width / 4 * 2;
+  active_y_ = border_top_y_ + 1;
 }
 
 bool Game::try_rotate() {
-  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
+  screen_.place_figure(active_.erased(), active_x_, active_y_);
 
-  Figure rotated = active_figure_.rotated();
-  const bool ok = can_place(rotated, active_x_, active_y_);
-  if (ok)
-    active_figure_ = std::move(rotated);
+  Figure rotated = active_.rotated();
 
-  screen_.place_figure(active_figure_, active_x_, active_y_);
+  const int dw =
+      static_cast<int>(active_.width()) - static_cast<int>(rotated.width());
+  const int dh =
+      static_cast<int>(active_.height()) - static_cast<int>(rotated.height());
+
+  const int new_x = active_x_ + dw / 4 * 2;
+  const int new_y = active_y_ + dh / 2;
+
+  const bool ok = screen_.can_place_figure(rotated, new_x, new_y);
+  if (ok) {
+    active_ = std::move(rotated);
+    active_x_ = new_x;
+    active_y_ = new_y;
+  }
+
+  screen_.place_figure(active_, active_x_, active_y_);
   return ok;
 }
 
 bool Game::try_move(int vx, int vy) {
-  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
+  screen_.place_figure(active_.erased(), active_x_, active_y_);
 
-  const bool ok = can_place(active_figure_, active_x_ + vx, active_y_ + vy);
+  const bool ok =
+      screen_.can_place_figure(active_, active_x_ + vx, active_y_ + vy);
   if (ok) {
     active_x_ += vx;
     active_y_ += vy;
   }
 
-  screen_.place_figure(active_figure_, active_x_, active_y_);
+  screen_.place_figure(active_, active_x_, active_y_);
   return ok;
 }
