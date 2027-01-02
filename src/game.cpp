@@ -62,9 +62,7 @@ void Game::main_loop() {
     }
 
     if (clock::now() >= next_drop) {
-      if (!is_collided())
-        move_active(0, 1);
-      else {
+      if (!try_move(0, 1)) {
         spawn_active();
         screen_.place_figure(active_figure_, active_x_, active_y_);
       }
@@ -83,20 +81,16 @@ void Game::main_loop() {
 void Game::handle_input(const InputEvent &event) {
   switch (event.key) {
   case Key::Up:
-    if (can_rotate_active())
-      rotate_active();
+    try_rotate();
     break;
   case Key::Down:
-    if (!is_collided())
-      move_active(0, 1);
+    try_move(0, 1);
     break;
   case Key::Left:
-    if (can_move_active(-2))
-      move_active(-2, 0);
+    try_move(-2, 0);
     break;
   case Key::Right:
-    if (can_move_active(2))
-      move_active(2, 0);
+    try_move(2, 0);
     break;
   case Key::Escape:
   case Key::Quit:
@@ -117,60 +111,50 @@ void Game::spawn_active() {
   active_y_ = border_top_y_ + 1 + active_figure_.height() / 2;
 }
 
-bool Game::can_rotate_active() {
+bool Game::can_place(const Figure &figure, int x, int y) {
+  const int width = static_cast<int>(figure.width());
+  const int height = static_cast<int>(figure.height());
+
+  const int left_x = x - width / 2;
+  const int top_y = y - height / 2;
+
+  for (int row = 0; row < height; row++) {
+    for (int col = 0; col < width; col++) {
+      if (!cell::is_significant(figure.at(col, row)))
+        continue;
+
+      const int sx = left_x + col;
+      const int sy = top_y + row;
+
+      if (cell::is_significant(screen_.at(sx, sy)))
+        return false;
+    }
+  }
+
+  return true;
+}
+
+bool Game::try_rotate() {
+  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
+
   Figure rotated = active_figure_.rotated();
+  const bool ok = can_place(rotated, active_x_, active_y_);
+  if (ok)
+    active_figure_ = std::move(rotated);
 
-  const int left_x = active_x_ - rotated.width() / 2;
-  const int right_x = left_x + rotated.width() - 1;
-
-  if (left_x <= border_left_x_ || right_x >= border_right_x_)
-    return false;
-
-  const int top_y = active_y_ - rotated.height() / 2;
-  const int bottom_y = top_y + rotated.height() - 1;
-
-  if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
-    return false;
-
-  return true;
-}
-
-void Game::rotate_active() {
-  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
-  active_figure_.rotate();
   screen_.place_figure(active_figure_, active_x_, active_y_);
+  return ok;
 }
 
-bool Game::can_move_active(int vx) {
-  if (vx != 0) {
-    const int left_x = (active_x_ + vx) - active_figure_.width() / 2;
-    const int right_x = left_x + active_figure_.width() - 1;
+bool Game::try_move(int vx, int vy) {
+  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
 
-    if (left_x <= border_left_x_ || right_x >= border_right_x_)
-      return false;
+  const bool ok = can_place(active_figure_, active_x_ + vx, active_y_ + vy);
+  if (ok) {
+    active_x_ += vx;
+    active_y_ += vy;
   }
 
-  return true;
-}
-
-bool Game::is_collided() {
-  const int top_y = active_y_ - active_figure_.height() / 2;
-  const int bottom_y = top_y + active_figure_.height();
-
-  const int left_x = active_x_ - active_figure_.width() / 2;
-  const int right_x = left_x + active_figure_.width() - 1;
-
-  for (int x = left_x; x <= right_x; x++) {
-    if (cell::is_significant(screen_.at(x, bottom_y)))
-      return true;
-  }
-
-  return false;
-}
-
-void Game::move_active(int vx, int vy) {
-  screen_.place_figure(active_figure_.erased(), active_x_, active_y_);
-  active_x_ += vx;
-  active_y_ += vy;
   screen_.place_figure(active_figure_, active_x_, active_y_);
+  return ok;
 }

@@ -26,13 +26,11 @@ private:
 
   void spawn_active();
 
-  bool can_rotate_active();
-  void rotate_active();
+  bool can_place(const Figure &figure, int x, int y);
 
-  bool can_move_active(int vx);
-  void move_active(int vx, int vy);
+  bool try_rotate();
 
-  bool is_collided();
+  bool try_move(int vx, int vy);
 
   Screen screen_;
   Input input_;
