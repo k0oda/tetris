@@ -27,8 +27,10 @@ private:
   bool can_rotate_active();
   void rotate_active();
 
-  bool can_move_active(int vx, int vy);
+  bool can_move_active(int vx);
   void move_active(int vx, int vy);
+
+  bool is_collided();
 
   Screen screen_;
   Input input_;

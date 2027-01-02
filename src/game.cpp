@@ -1,4 +1,5 @@
 #include "include/tetris/game.hpp"
+#include "include/tetris/cell.hpp"
 
 #include <chrono>
 
@@ -53,7 +54,7 @@ void Game::main_loop() {
     }
 
     if (clock::now() >= next_drop) {
-      if (can_move_active(0, 1))
+      if (!is_collided())
         move_active(0, 1);
       else {
         spawn_active();
@@ -74,25 +75,20 @@ void Game::main_loop() {
 void Game::handle_input(const InputEvent &event) {
   switch (event.key) {
   case Key::Up:
-    if (can_move_active(0, -1))
-      move_active(0, -1);
+    if (can_rotate_active())
+      rotate_active();
     break;
   case Key::Down:
-    if (can_move_active(0, 1))
+    if (!is_collided())
       move_active(0, 1);
     break;
   case Key::Left:
-    if (can_move_active(-2, 0))
+    if (can_move_active(-2))
       move_active(-2, 0);
     break;
   case Key::Right:
-    if (can_move_active(2, 0))
+    if (can_move_active(2))
       move_active(2, 0);
-    break;
-  case Key::Enter:
-  case Key::Space:
-    if (can_rotate_active())
-      rotate_active();
     break;
   case Key::Escape:
   case Key::Quit:
@@ -137,7 +133,7 @@ void Game::rotate_active() {
   screen_.place_figure(active_figure_, active_x_, active_y_);
 }
 
-bool Game::can_move_active(int vx, int vy) {
+bool Game::can_move_active(int vx) {
   if (vx != 0) {
     const int left_x = (active_x_ + vx) - active_figure_.width() / 2;
     const int right_x = left_x + active_figure_.width() - 1;
@@ -146,15 +142,22 @@ bool Game::can_move_active(int vx, int vy) {
       return false;
   }
 
-  if (vy != 0) {
-    const int top_y = (active_y_ + vy) - active_figure_.height() / 2;
-    const int bottom_y = top_y + active_figure_.height() - 1;
+  return true;
+}
 
-    if (top_y <= border_top_y_ || bottom_y >= border_bottom_y_)
-      return false;
+bool Game::is_collided() {
+  const int top_y = active_y_ - active_figure_.height() / 2;
+  const int bottom_y = top_y + active_figure_.height();
+
+  const int left_x = active_x_ - active_figure_.width() / 2;
+  const int right_x = left_x + active_figure_.width() - 1;
+
+  for (int x = left_x; x < right_x; x++) {
+    if (cell::is_significant(screen_.at(x, bottom_y)))
+      return true;
   }
 
-  return true;
+  return false;
 }
 
 void Game::move_active(int vx, int vy) {
