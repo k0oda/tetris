@@ -26,14 +26,12 @@ void Game::init(std::size_t fh, std::size_t fw) {
   border_bottom_y_ = border_top_y_ + fh - 1;
 
   screen_.place_figure(Figure::make_box(fh, fw), border_left_x_, border_top_y_);
-
-  spawn_active();
 }
 
 void Game::main_loop() {
   using clock = std::chrono::steady_clock;
 
-  screen_.place_figure(active_, active_x_, active_y_);
+  spawn_active();
   screen_.render();
 
   auto drop_interval = 500ms;
@@ -57,7 +55,6 @@ void Game::main_loop() {
     if (clock::now() >= next_drop) {
       if (!try_move(0, cell::height)) {
         spawn_active();
-        screen_.place_figure(active_, active_x_, active_y_);
       }
 
       next_drop += drop_interval;
@@ -102,6 +99,8 @@ void Game::spawn_active() {
 
   active_x_ = border_left_x_ + 1 + cell::half_aligned(free_width);
   active_y_ = border_top_y_ + 1;
+
+  screen_.place_figure(active_, active_x_, active_y_);
 }
 
 bool Game::try_rotate() {
