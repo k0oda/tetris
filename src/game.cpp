@@ -11,6 +11,9 @@ using namespace std::chrono_literals;
 
 static constexpr std::array<unsigned, 5> points{0, 100, 300, 500, 800};
 
+Game::Game(Difficulty difficulty)
+    : Game(default_height, default_width, difficulty) {}
+
 Game::Game(std::size_t fh, std::size_t fw, Difficulty difficulty)
     : screen_(), difficulty_(difficulty) {
   init(fh, fw);

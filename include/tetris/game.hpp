@@ -27,6 +27,8 @@ public:
     return L"Unknown";
   }
 
+  Game(Difficulty difficulty);
+
   Game(std::size_t fh = default_height, std::size_t fw = default_width,
        Difficulty difficulty = Difficulty::EASY);
 
