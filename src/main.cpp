@@ -132,8 +132,8 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  const std::array<std::wstring, 3> lines{
-      L"Game end!", std::format(L"Score: {}", score),
+  const std::array<std::wstring, 4> lines{
+      L"Game end", L"", std::format(L"Score: {}", score),
       std::format(L"Difficulty: {}",
                   Game::difficulty_name(options.difficulty))};
 
