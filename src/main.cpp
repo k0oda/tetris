@@ -3,12 +3,14 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cstdlib>
 #include <format>
 #include <iostream>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unistd.h>
 
 using tetris::Game;
 
@@ -17,6 +19,51 @@ struct Options {
   std::size_t height = Game::default_height;
   std::size_t width = Game::default_width;
 };
+
+static void print_help(std::string_view program) {
+  const bool styled = isatty(STDOUT_FILENO) && !std::getenv("NO_COLOR");
+
+  const std::string_view header = styled ? "\033[1;4m" : "";
+  const std::string_view bold = styled ? "\033[1m" : "";
+  const std::string_view reset = styled ? "\033[0m" : "";
+
+  const auto section = [&](std::string_view title) {
+    std::cout << std::format("\n{}{}{}\n", header, title, reset);
+  };
+
+  const auto option = [&](std::string_view flags, std::string_view value,
+                          std::string_view description) {
+    constexpr std::size_t column = 28;
+    std::cout << std::format("  {}{}{} {:<{}}{}\n", bold, flags, reset, value,
+                             column - flags.size() - 1, description);
+  };
+
+  std::cout << std::format("Terminal Tetris\n\n{}Usage:{} {}{}{} [OPTIONS]\n",
+                           header, reset, bold, program, reset);
+
+  section("OPTIONS:");
+  option("    --difficulty", "<LEVEL>",
+         "game speed [default: easy] [possible values: easy, medium, hard]");
+  option(
+      "    --height", "<ROWS>",
+      std::format("well height in cells [default: {}]", Game::default_height));
+  option("    --width", "<COLS>",
+         std::format("well width in cells [default: {}]", Game::default_width));
+  option("-h, --help", "", "print help");
+
+  section("CONTROLS:");
+  option("Left, Right", "", "move");
+  option("Up", "", "rotate");
+  option("Down", "", "soft drop");
+  option("Space", "", "hard drop");
+  option("q, Esc", "", "exit");
+}
+
+static bool wants_help(std::span<char *> args) {
+  return std::ranges::any_of(args, [](std::string_view arg) {
+    return arg == "--help" || arg == "-h";
+  });
+}
 
 static Game::Difficulty parse_difficulty(std::string_view arg) {
   if (arg == "easy")
@@ -70,6 +117,12 @@ int main(int argc, char *argv[]) {
 
   try {
     const std::span args(argv, static_cast<std::size_t>(argc));
+
+    if (wants_help(args.subspan(1))) {
+      print_help(args[0]);
+      return 0;
+    }
+
     options = parse_options(args.subspan(1));
 
     Game game{options.height, options.width, options.difficulty};
