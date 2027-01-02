@@ -30,6 +30,8 @@ private:
 
   bool try_move(int vx, int vy);
 
+  void check_well();
+
   Screen screen_;
   Input input_;
 

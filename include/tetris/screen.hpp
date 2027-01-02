@@ -15,6 +15,7 @@ public:
   static constexpr std::size_t default_width = 80;
 
   Screen();
+
   Screen(std::size_t height, std::size_t width);
 
   Screen(const Screen &other) = delete;

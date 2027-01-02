@@ -54,6 +54,7 @@ void Game::main_loop() {
 
     if (clock::now() >= next_drop) {
       if (!try_move(0, cell::height)) {
+        check_well();
         spawn_active();
       }
 
@@ -139,4 +140,38 @@ bool Game::try_move(int vx, int vy) {
 
   screen_.place_figure(active_, active_x_, active_y_);
   return ok;
+}
+
+void Game::check_well() {
+  const int left = border_left_x_ + 1;
+  const int right = border_right_x_;
+
+  const int top = border_top_y_ + 1;
+  const int bottom = border_bottom_y_ - 1;
+
+  int dst = bottom;
+
+  for (int src = bottom; src >= top; src--) {
+    bool is_full = true;
+    for (int col = left; col < right; col++) {
+      if (!cell::is_significant(screen_.at(col, src))) {
+        is_full = false;
+        break;
+      }
+    }
+
+    if (is_full)
+      continue;
+
+    if (dst != src) {
+      for (int col = left; col < right; col++)
+        screen_.at(col, dst) = screen_.at(col, src);
+    }
+    dst--;
+  }
+
+  for (; dst >= top; dst--) {
+    for (int col = left; col < right; col++)
+      screen_.at(col, dst) = cell::empty;
+  }
 }
