@@ -2,6 +2,8 @@
 
 TUI Tetris implemented in C++.
 
+![Gameplay](docs/demo.gif)
+
 ## About
 
 Tetris is a puzzle computer game, where falling pieces (tetrominoes) must be arranged into a stack.
