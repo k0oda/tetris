@@ -16,7 +16,7 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
 
 void Game::init(std::size_t fh, std::size_t fw) {
   if (fh > screen_.height() || fw > screen_.width())
-    throw std::runtime_error(
+    throw std::invalid_argument(
         "field dimensions are bigger than screen dimensions");
 
   border_left_x_ = (screen_.width() - fw) / 2;
