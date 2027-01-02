@@ -25,7 +25,10 @@ Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw,
   init(fh, fw);
 }
 
-void Game::init(std::size_t fh, std::size_t fw) {
+void Game::init(std::size_t rows, std::size_t cols) {
+  const std::size_t fh = rows + 2;
+  const std::size_t fw = cols * cell::width + 2;
+
   if (fh > screen_.height() || fw > screen_.width())
     throw std::invalid_argument(
         "field dimensions are bigger than screen dimensions");

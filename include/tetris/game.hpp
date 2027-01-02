@@ -10,8 +10,8 @@ namespace tetris {
 
 class Game {
 public:
-  static constexpr std::size_t default_height = 22;
-  static constexpr std::size_t default_width = 22;
+  static constexpr std::size_t default_height = 20;
+  static constexpr std::size_t default_width = 10;
 
   enum class Difficulty { EASY, MEDIUM, HARD };
 
@@ -38,7 +38,7 @@ public:
   unsigned run();
 
 private:
-  void init(std::size_t fh, std::size_t fw);
+  void init(std::size_t rows, std::size_t cols);
 
   bool try_spawn();
   void lock();
