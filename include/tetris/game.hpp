@@ -17,7 +17,7 @@ public:
 
   Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw);
 
-  void main_loop();
+  void run();
 
 private:
   void init(std::size_t fh, std::size_t fw);

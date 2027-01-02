@@ -33,7 +33,7 @@ void Game::init(std::size_t fh, std::size_t fw) {
   draw_score();
 }
 
-void Game::main_loop() {
+void Game::run() {
   using clock = std::chrono::steady_clock;
 
   spawn_active();

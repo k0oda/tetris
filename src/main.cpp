@@ -6,7 +6,7 @@ using namespace tetris;
 int main() {
   Game game{};
 
-  game.main_loop();
+  game.run();
 
   return 0;
 }
