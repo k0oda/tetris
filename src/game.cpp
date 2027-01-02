@@ -57,15 +57,9 @@ unsigned Game::run() {
       screen_.render();
     }
 
-    if (clock::now() >= next_drop) {
-      if (!try_move(0, cell::height)) {
-        check_well();
-        draw_score();
-        if (!try_spawn()) {
-          is_running_ = false;
-          break;
-        }
-      }
+    if (is_running_ && clock::now() >= next_drop) {
+      if (!try_move(0, cell::height) || !can_fall())
+        lock();
 
       next_drop += drop_interval;
 
@@ -78,29 +72,6 @@ unsigned Game::run() {
   }
 
   return score_;
-}
-
-void Game::handle_input(const InputEvent &event) {
-  switch (event.key) {
-  case Key::Up:
-    try_rotate();
-    break;
-  case Key::Down:
-    try_move(0, cell::height);
-    break;
-  case Key::Left:
-    try_move(-cell::width, 0);
-    break;
-  case Key::Right:
-    try_move(cell::width, 0);
-    break;
-  case Key::Escape:
-  case Key::Quit:
-    is_running_ = false;
-    break;
-  default:
-    break;
-  }
 }
 
 bool Game::try_spawn() {
@@ -122,45 +93,14 @@ bool Game::try_spawn() {
   return ok;
 }
 
-bool Game::try_rotate() {
-  screen_.place_figure(active_.erased(), active_x_, active_y_);
+void Game::lock() {
+  add_score(points[clear_lines()]);
 
-  Figure rotated = active_.rotated();
-
-  const int dw =
-      static_cast<int>(active_.width()) - static_cast<int>(rotated.width());
-  const int dh =
-      static_cast<int>(active_.height()) - static_cast<int>(rotated.height());
-
-  const int new_x = active_x_ + cell::half_aligned(dw);
-  const int new_y = active_y_ + dh / 2;
-
-  const bool ok = screen_.can_place_figure(rotated, new_x, new_y);
-  if (ok) {
-    active_ = std::move(rotated);
-    active_x_ = new_x;
-    active_y_ = new_y;
-  }
-
-  screen_.place_figure(active_, active_x_, active_y_);
-  return ok;
+  if (!try_spawn())
+    is_running_ = false;
 }
 
-bool Game::try_move(int vx, int vy) {
-  screen_.place_figure(active_.erased(), active_x_, active_y_);
-
-  const bool ok =
-      screen_.can_place_figure(active_, active_x_ + vx, active_y_ + vy);
-  if (ok) {
-    active_x_ += vx;
-    active_y_ += vy;
-  }
-
-  screen_.place_figure(active_, active_x_, active_y_);
-  return ok;
-}
-
-void Game::check_well() {
+unsigned Game::clear_lines() {
   const int left = border_left_x_ + 1;
   const int right = border_right_x_;
 
@@ -197,7 +137,100 @@ void Game::check_well() {
       screen_.at(col, dst) = cell::empty;
   }
 
-  score_ += points[cleared];
+  return cleared;
+}
+
+void Game::handle_input(const InputEvent &event) {
+  switch (event.key) {
+  case Key::Up:
+    try_rotate();
+    break;
+  case Key::Left:
+    try_move(-cell::width, 0);
+    break;
+  case Key::Right:
+    try_move(cell::width, 0);
+    break;
+  case Key::Down:
+    soft_drop();
+    break;
+  case Key::Space:
+    hard_drop();
+    break;
+  case Key::Escape:
+  case Key::Quit:
+    is_running_ = false;
+    break;
+  default:
+    break;
+  }
+}
+
+void Game::soft_drop() {
+  if (try_move(0, cell::height))
+    add_score(1);
+}
+
+void Game::hard_drop() {
+  unsigned distance = 0;
+  while (try_move(0, cell::height))
+    distance++;
+
+  add_score(distance * 2);
+  lock();
+}
+
+bool Game::can_fall() {
+  screen_.place_figure(active_.erased(), active_x_, active_y_);
+
+  const bool ok =
+      screen_.can_place_figure(active_, active_x_, active_y_ + cell::height);
+
+  screen_.place_figure(active_, active_x_, active_y_);
+  return ok;
+}
+
+bool Game::try_move(int vx, int vy) {
+  screen_.place_figure(active_.erased(), active_x_, active_y_);
+
+  const bool ok =
+      screen_.can_place_figure(active_, active_x_ + vx, active_y_ + vy);
+  if (ok) {
+    active_x_ += vx;
+    active_y_ += vy;
+  }
+
+  screen_.place_figure(active_, active_x_, active_y_);
+  return ok;
+}
+
+bool Game::try_rotate() {
+  screen_.place_figure(active_.erased(), active_x_, active_y_);
+
+  Figure rotated = active_.rotated();
+
+  const int dw =
+      static_cast<int>(active_.width()) - static_cast<int>(rotated.width());
+  const int dh =
+      static_cast<int>(active_.height()) - static_cast<int>(rotated.height());
+
+  const int new_x = active_x_ + cell::half_aligned(dw);
+  const int new_y = active_y_ + dh / 2;
+
+  const bool ok = screen_.can_place_figure(rotated, new_x, new_y);
+  if (ok) {
+    active_ = std::move(rotated);
+    active_x_ = new_x;
+    active_y_ = new_y;
+  }
+
+  screen_.place_figure(active_, active_x_, active_y_);
+  return ok;
+}
+
+void Game::add_score(unsigned value) {
+  score_ += value;
+  draw_score();
 }
 
 void Game::draw_score() {

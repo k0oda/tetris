@@ -22,16 +22,19 @@ public:
 private:
   void init(std::size_t fh, std::size_t fw);
 
-  void handle_input(const InputEvent &event);
-
   bool try_spawn();
+  void lock();
+  unsigned clear_lines();
 
+  void handle_input(const InputEvent &event);
+  void soft_drop();
+  void hard_drop();
+
+  bool can_fall();
+  bool try_move(int vx, int vy);
   bool try_rotate();
 
-  bool try_move(int vx, int vy);
-
-  void check_well();
-
+  void add_score(unsigned value);
   void draw_score();
 
   Screen screen_;
