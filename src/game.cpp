@@ -1,4 +1,5 @@
 #include "include/tetris/game.hpp"
+#include "include/tetris/cell.hpp"
 
 #include <chrono>
 #include <stdexcept>
@@ -54,7 +55,7 @@ void Game::main_loop() {
     }
 
     if (clock::now() >= next_drop) {
-      if (!try_move(0, 1)) {
+      if (!try_move(0, cell::height)) {
         spawn_active();
         screen_.place_figure(active_, active_x_, active_y_);
       }
@@ -76,13 +77,13 @@ void Game::handle_input(const InputEvent &event) {
     try_rotate();
     break;
   case Key::Down:
-    try_move(0, 1);
+    try_move(0, cell::height);
     break;
   case Key::Left:
-    try_move(-2, 0);
+    try_move(-cell::width, 0);
     break;
   case Key::Right:
-    try_move(2, 0);
+    try_move(cell::width, 0);
     break;
   case Key::Escape:
   case Key::Quit:
@@ -99,7 +100,7 @@ void Game::spawn_active() {
   const int inner_width = border_right_x_ - border_left_x_ - 1;
   const int free_width = inner_width - static_cast<int>(active_.width());
 
-  active_x_ = border_left_x_ + 1 + free_width / 4 * 2;
+  active_x_ = border_left_x_ + 1 + cell::half_aligned(free_width);
   active_y_ = border_top_y_ + 1;
 }
 
@@ -113,7 +114,7 @@ bool Game::try_rotate() {
   const int dh =
       static_cast<int>(active_.height()) - static_cast<int>(rotated.height());
 
-  const int new_x = active_x_ + dw / 4 * 2;
+  const int new_x = active_x_ + cell::half_aligned(dw);
   const int new_y = active_y_ + dh / 2;
 
   const bool ok = screen_.can_place_figure(rotated, new_x, new_y);
