@@ -21,8 +21,6 @@ The objective is to score as many points as possible while keeping the stack fro
 
 ## Build
 
-### Prerequisites
-
 ```sh
 meson setup build
 meson compile -C build
