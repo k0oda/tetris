@@ -20,6 +20,8 @@ public:
   void main_loop();
 
 private:
+  void init(std::size_t fh, std::size_t fw);
+
   void handle_input(const InputEvent &event);
 
   void spawn_active();

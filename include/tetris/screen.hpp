@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace tetris {
@@ -13,8 +14,8 @@ public:
   static constexpr std::size_t default_height = 24;
   static constexpr std::size_t default_width = 80;
 
-  Screen(std::size_t height = default_height,
-         std::size_t width = default_width);
+  Screen();
+  Screen(std::size_t height, std::size_t width);
 
   Screen(const Screen &other) = delete;
   Screen &operator=(const Screen &other) = delete;
@@ -42,6 +43,8 @@ public:
   void clear();
 
 private:
+  explicit Screen(std::pair<std::size_t, std::size_t> size);
+
   std::size_t height_;
   std::size_t width_;
 

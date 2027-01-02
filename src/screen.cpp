@@ -5,8 +5,24 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
 using namespace tetris;
+
+static std::pair<std::size_t, std::size_t> terminal_size() {
+  winsize size;
+  if (ioctl(STDIN_FILENO, TIOCGWINSZ, &size) < 0 || size.ws_row == 0 ||
+      size.ws_col == 0) {
+    return {Screen::default_height, Screen::default_width};
+  }
+  return {size.ws_row, size.ws_col};
+}
+
+Screen::Screen() : Screen(terminal_size()) {}
+
+Screen::Screen(std::pair<std::size_t, std::size_t> size)
+    : Screen(size.first, size.second) {}
 
 Screen::Screen(std::size_t height, std::size_t width)
     : height_(height), width_(width), buffer_(height * width, cell::empty) {

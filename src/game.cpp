@@ -2,15 +2,23 @@
 #include "include/tetris/cell.hpp"
 
 #include <chrono>
+#include <stdexcept>
 
 using namespace tetris;
 using namespace std::chrono_literals;
 
-Game::Game(std::size_t fh, std::size_t fw)
-    : Game(Screen::default_height, Screen::default_width, fh, fw) {}
+Game::Game(std::size_t fh, std::size_t fw) : screen_() { init(fh, fw); }
 
 Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
     : screen_(sh, sw) {
+  init(fh, fw);
+}
+
+void Game::init(std::size_t fh, std::size_t fw) {
+  if (fh > screen_.height() || fw > screen_.width())
+    throw std::runtime_error(
+        "field dimensions are bigger than screen dimensions");
+
   const unsigned x = screen_.width() / 2;
   const unsigned y = screen_.height() / 2;
 
@@ -152,7 +160,7 @@ bool Game::is_collided() {
   const int left_x = active_x_ - active_figure_.width() / 2;
   const int right_x = left_x + active_figure_.width() - 1;
 
-  for (int x = left_x; x < right_x; x++) {
+  for (int x = left_x; x <= right_x; x++) {
     if (cell::is_significant(screen_.at(x, bottom_y)))
       return true;
   }
