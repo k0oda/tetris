@@ -1,5 +1,8 @@
 #include <tetris/game.hpp>
 
+#include <algorithm>
+#include <array>
+#include <format>
 #include <iostream>
 #include <string>
 
@@ -11,12 +14,19 @@ int main() {
     score = game.run();
   }
 
-  const std::wstring text = L"Game end! Score: " + std::to_wstring(score);
-  const std::wstring line(text.size() + 2, L'─');
+  const std::array<std::wstring, 2> lines{L"Game end!",
+                                          std::format(L"Score: {}", score)};
 
-  std::wcout << L"\n┌" << line << L"┐\n";
-  std::wcout << L"│ " << text << L" │\n";
-  std::wcout << L'└' << line << L'┘' << std::endl;
+  std::size_t width = 0;
+  for (const auto &line : lines)
+    width = std::max(width, line.size());
+
+  std::wcout << std::format(L"\n┌{:─<{}}┐\n", L"", width + 2);
+
+  for (const auto &line : lines)
+    std::wcout << std::format(L"│ {:^{}} │\n", line, width);
+
+  std::wcout << std::format(L"└{:─<{}}┘", L"", width + 2) << std::endl;
 
   return 0;
 }
