@@ -1,5 +1,5 @@
-#include "include/tetris/screen.hpp"
-#include "include/tetris/cell.hpp"
+#include "tetris/screen.hpp"
+#include "tetris/cell.hpp"
 
 #include <algorithm>
 #include <iostream>

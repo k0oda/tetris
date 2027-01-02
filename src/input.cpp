@@ -1,4 +1,4 @@
-#include "include/tetris/input.hpp"
+#include "tetris/input.hpp"
 
 #include <cerrno>
 #include <cstring>
@@ -6,7 +6,6 @@
 #include <stdexcept>
 #include <stdlib.h>
 #include <string>
-#include <termios.h>
 #include <unistd.h>
 
 using namespace tetris;

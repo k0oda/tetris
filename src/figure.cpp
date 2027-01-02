@@ -1,4 +1,4 @@
-#include "include/tetris/figure.hpp"
+#include "tetris/figure.hpp"
 #include "tetris/cell.hpp"
 
 #include <algorithm>

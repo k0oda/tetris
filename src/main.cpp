@@ -1,5 +1,5 @@
-#include <include/tetris/game.hpp>
-#include <include/tetris/screen.hpp>
+#include <tetris/game.hpp>
+#include <tetris/screen.hpp>
 
 using namespace tetris;
 

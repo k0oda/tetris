@@ -1,8 +1,8 @@
 #pragma once
 
-#include "include/tetris/figure.hpp"
-#include "include/tetris/input.hpp"
-#include "include/tetris/screen.hpp"
+#include "tetris/figure.hpp"
+#include "tetris/input.hpp"
+#include "tetris/screen.hpp"
 
 #include <cstddef>
 

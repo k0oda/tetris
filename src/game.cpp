@@ -1,5 +1,5 @@
-#include "include/tetris/game.hpp"
-#include "include/tetris/cell.hpp"
+#include "tetris/game.hpp"
+#include "tetris/cell.hpp"
 
 #include <array>
 #include <chrono>

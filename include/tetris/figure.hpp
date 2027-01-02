@@ -1,6 +1,6 @@
 #pragma once
 
-#include "include/tetris/cell.hpp"
+#include "tetris/cell.hpp"
 
 #include <cstddef>
 #include <string_view>

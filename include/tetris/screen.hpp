@@ -1,6 +1,6 @@
 #pragma once
 
-#include "include/tetris/figure.hpp"
+#include "tetris/figure.hpp"
 
 #include <cstddef>
 #include <string>
