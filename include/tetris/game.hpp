@@ -13,9 +13,25 @@ public:
   static constexpr std::size_t default_height = 22;
   static constexpr std::size_t default_width = 22;
 
-  Game(std::size_t fh = default_height, std::size_t fw = default_width);
+  enum class Difficulty { EASY, MEDIUM, HARD };
 
-  Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw);
+  static constexpr std::wstring_view difficulty_name(Difficulty difficulty) {
+    switch (difficulty) {
+    case Difficulty::EASY:
+      return L"Easy";
+    case Difficulty::MEDIUM:
+      return L"Medium";
+    case Difficulty::HARD:
+      return L"Hard";
+    }
+    return L"Unknown";
+  }
+
+  Game(std::size_t fh = default_height, std::size_t fw = default_width,
+       Difficulty difficulty = Difficulty::EASY);
+
+  Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw,
+       Difficulty difficulty);
 
   unsigned run();
 
@@ -49,6 +65,7 @@ private:
   int active_x_ = 0, active_y_ = 0;
 
   unsigned score_ = 0;
+  Difficulty difficulty_;
 };
 
 } // namespace tetris

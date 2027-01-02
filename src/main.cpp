@@ -6,16 +6,20 @@
 #include <iostream>
 #include <string>
 
+using tetris::Game;
+
 int main() {
   unsigned score = 0;
+  Game::Difficulty difficulty = Game::Difficulty::EASY;
 
   {
-    tetris::Game game{};
+    Game game{};
     score = game.run();
   }
 
-  const std::array<std::wstring, 2> lines{L"Game end!",
-                                          std::format(L"Score: {}", score)};
+  const std::array<std::wstring, 3> lines{
+      L"Game end!", std::format(L"Score: {}", score),
+      std::format(L"Difficulty: {}", Game::difficulty_name(difficulty))};
 
   std::size_t width = 0;
   for (const auto &line : lines)

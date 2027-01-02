@@ -11,10 +11,14 @@ using namespace std::chrono_literals;
 
 static constexpr std::array<unsigned, 5> points{0, 100, 300, 500, 800};
 
-Game::Game(std::size_t fh, std::size_t fw) : screen_() { init(fh, fw); }
+Game::Game(std::size_t fh, std::size_t fw, Difficulty difficulty)
+    : screen_(), difficulty_(difficulty) {
+  init(fh, fw);
+}
 
-Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw)
-    : screen_(sh, sw) {
+Game::Game(std::size_t sh, std::size_t sw, std::size_t fh, std::size_t fw,
+           Difficulty difficulty)
+    : screen_(sh, sw), difficulty_(difficulty) {
   init(fh, fw);
 }
 
@@ -39,7 +43,17 @@ unsigned Game::run() {
   try_spawn();
   screen_.render();
 
-  auto drop_interval = 500ms;
+  const auto drop_interval = [&] {
+    switch (difficulty_) {
+    case Difficulty::EASY:
+      return 500ms;
+    case Difficulty::MEDIUM:
+      return 300ms;
+    case Difficulty::HARD:
+      return 150ms;
+    }
+    return 500ms;
+  }();
   auto next_drop = clock::now() + drop_interval;
 
   while (is_running_) {
